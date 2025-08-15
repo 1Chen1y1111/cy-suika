@@ -110,8 +110,12 @@ export class SceneGraph {
     return rectShape;
   }
 
+  appendChild(element: Rect, idx: number) {
+    this.children.splice(idx, 0, element);
+  }
+
   removeChild(element: Rect) {
-    const idx = this.children.findIndex(element as any);
+    const idx = this.children.indexOf(element as any);
     if (idx !== -1) {
       this.children.splice(idx, 1);
     }

@@ -1,3 +1,4 @@
+import hotkeys from "hotkeys-js";
 import type { IBox } from "../types";
 import { CommandManager } from "./commands";
 import { SceneGraph } from "./scene-graph";
@@ -37,15 +38,31 @@ export class Editor {
 
     this.commandManger = new CommandManager(this.sceneGraph);
 
-    this.viewport = {
+    // 设置视口
+    this.setViewport({
       x: 0,
       y: 0,
       width: document.body.clientWidth,
       height: document.body.clientHeight,
-    };
+    });
+  }
+
+  setViewport(box: IBox) {
+    this.viewport = { ...box };
+  }
+
+  bindHotkeys() {
+    hotkeys("ctrl+z, command+z", { keyup: true }, () => {
+      this.commandManger.undo();
+    });
+
+    hotkeys("ctrl+shift+z, command+shift+z", { keyup: true }, () => {
+      this.commandManger.redo();
+    });
   }
 
   destroy() {
     this.toolManage.unbindEvent();
+    hotkeys.unbind();
   }
 }
