@@ -1,0 +1,16 @@
+{
+  "name": "cy-suika",
+  "version": "0.0.1",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "pnpm --filter @suika/suika dev"
+  },
+  "keywords": [],
+  "author": "1Chen1y1111",
+  "license": "ISC",
+  "packageManager": "pnpm@10.13.1",
+  "workspaces": [
+    "packages/*"
+  ]
+}
