@@ -1,6 +1,6 @@
+import type { Rect } from "../../../scene/scene-graph";
 import type { IPoint } from "../../../types";
 import type { Editor } from "../../editor";
-import type { Rect } from "../../scene-graph";
 import type { IBaseTool, ITool } from "../type";
 import { DrawSelectionBox } from "./draw_select_box";
 import { SelectMoveTool } from "./move";

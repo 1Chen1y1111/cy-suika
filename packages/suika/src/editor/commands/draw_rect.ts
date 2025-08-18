@@ -1,4 +1,4 @@
-import type { Rect, SceneGraph } from "../scene-graph";
+import type { Rect, SceneGraph } from "../../scene/scene-graph";
 import type { ICommand } from "./type";
 
 /**
@@ -12,7 +12,6 @@ export class AddRectCommand implements ICommand {
 
   constructor(private sceneGraph: SceneGraph, rect: Rect) {
     this.element = rect;
-    // 不创建 rect
   }
 
   redo() {

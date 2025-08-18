@@ -3,6 +3,7 @@ import { genId } from "../utils/common";
 import {
   getRectsBBox,
   isPointInRect,
+  isRectContain,
   isRectIntersect,
 } from "../utils/graphics";
 import type { Editor } from "./editor";
@@ -200,5 +201,23 @@ export class SceneGraph {
 
   setSelection(partialRect: Partial<IRect>) {
     this.selection = Object.assign({}, this.selection, partialRect);
+  }
+
+  getElementsInSelection() {
+    const selection = this.selection;
+    if (selection === null) {
+      console.warn("selection 为 null，请确认在正确的时机调用当前方法");
+      return [];
+    }
+
+    const elements = this.children;
+    const containedElements: Rect[] = [];
+    for (let i = 0, len = elements.length; i < len; i++) {
+      if (isRectContain(selection, elements[i].getBBox())) {
+        containedElements.push(elements[i]);
+      }
+    }
+
+    return containedElements;
   }
 }

@@ -1,4 +1,4 @@
-import type { Rect } from "./scene-graph";
+import type { Rect } from "../scene/scene-graph";
 
 export default class SelectedElements {
   value: Rect[] = [];
