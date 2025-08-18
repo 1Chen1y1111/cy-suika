@@ -137,6 +137,6 @@ export class SceneGraph {
     );
     ctx.restore();
 
-    // 3. 绘制缩放控制点
+    // TODO:3. 绘制缩放控制点
   }
 }

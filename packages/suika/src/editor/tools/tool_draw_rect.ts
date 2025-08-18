@@ -11,6 +11,7 @@ import type { ITool } from "./type";
 export class DrawRectTool implements ITool {
   // 静态成员只能通过类名访问
   static type = "drawRect";
+  type = "drawRect";
 
   // 上一次的鼠标位置
   lastPointer: IPoint = { x: -1, y: -1 };

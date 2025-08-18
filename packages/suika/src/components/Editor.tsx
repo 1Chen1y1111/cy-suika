@@ -1,8 +1,12 @@
-import { useEffect, useRef, type FC } from "react";
-import { Editor as GraphEditor } from '../../editor/editor';
+import { useEffect, useRef, useState, type FC } from "react";
+import { Editor as GraphEditor } from "../editor/editor";
+import { EditorContext } from "../context";
+import { ToolBar } from "./ToolBar";
 
 const Editor: FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
+
+  const [editor, setEditor] = useState<GraphEditor | null>(null);
 
   useEffect(() => {
     if (ref.current) {
@@ -14,6 +18,7 @@ const Editor: FC = () => {
       editor.bindHotkeys();
       editor.canvasElement.width = document.body.clientWidth;
       editor.canvasElement.height = document.body.clientHeight;
+      setEditor(editor);
 
       return () => {
         editor.destroy(); // 注销事件
@@ -23,7 +28,10 @@ const Editor: FC = () => {
 
   return (
     <div>
-      <canvas ref={ref} />
+      <EditorContext.Provider value={editor}>
+        <ToolBar />
+        <canvas ref={ref} />
+      </EditorContext.Provider>
     </div>
   );
 };

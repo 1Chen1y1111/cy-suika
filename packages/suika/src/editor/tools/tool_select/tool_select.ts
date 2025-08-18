@@ -5,6 +5,7 @@ import type { ITool } from "../type";
 
 export class SelectTool implements ITool {
   static type = "select";
+  type = "select";
 
   lastPointer: IPoint = { x: -1, y: -1 };
 
@@ -14,6 +15,7 @@ export class SelectTool implements ITool {
 
   active() {
     this.editor.canvasElement.style.cursor = "";
+    console.log("select 工具挂载");
   }
 
   inactive() {
@@ -25,12 +27,8 @@ export class SelectTool implements ITool {
     // 2. 没选中，拖拽，产生选区
     // 3. 选中缩放或旋转控制点
   }
-  
-  drag(e: PointerEvent) {
 
-  }
+  drag(e: PointerEvent) {}
 
-  end(e: PointerEvent) {
-
-  }
+  end(e: PointerEvent) {}
 }
