@@ -1,10 +1,10 @@
 import hotkeys from "hotkeys-js";
 import type { IBox } from "../types";
-import { CommandManager } from "./commands";
 import { SceneGraph } from "./scene-graph";
 import { Setting } from "./setting";
 import SelectedElements from "./selected_elements";
 import { ToolManager } from "./tools/tool_manager";
+import { CommandManager } from "./commands/commands";
 
 interface IEditorOptions {
   canvasElement: HTMLCanvasElement;

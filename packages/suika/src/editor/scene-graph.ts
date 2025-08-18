@@ -132,6 +132,7 @@ export class SceneGraph {
       ctx.fillStyle = this.editor.setting.selectionFill;
 
       const { x, y, width, height } = this.selection;
+
       ctx.fillRect(x, y, width, height);
       ctx.strokeRect(x, y, width, height);
       ctx.restore();
@@ -141,27 +142,50 @@ export class SceneGraph {
   private highLightSelectedBox() {
     // 1. 计算选中盒
     const selectedElements = this.editor.selectedElements.value;
-    const bBoxes = selectedElements.map((element) => element.getBBox());
-
-    if (bBoxes.length < 0) {
+    if (selectedElements.length === 0) {
       return;
     }
-
-    const composedBBox = getRectsBBox(...bBoxes);
+    const bBoxes = selectedElements.map((element) => element.getBBox());
 
     // 2. 高亮选中盒
     const ctx = this.editor.ctx;
     ctx.save();
-    ctx.strokeStyle = this.editor.setting.guideBBoxStroke;
-    ctx.strokeRect(
-      composedBBox.x,
-      composedBBox.y,
-      composedBBox.width,
-      composedBBox.height
-    );
+
+    // 高亮元素轮廓
+    for (let i = 0, len = bBoxes.length; i < len; i++) {
+      const bBox = bBoxes[i];
+      ctx.strokeStyle = this.editor.setting.guideBBoxStroke;
+      ctx.strokeRect(bBox.x, bBox.y, bBox.width, bBox.height);
+    }
+
+    // 只有单个选中元素，不绘制选中盒
+    if (selectedElements.length > 1) {
+      const composedBox = getRectsBBox(...bBoxes);
+      // 2.高亮选中盒
+      ctx.strokeStyle = this.editor.setting.guideBBoxStroke;
+      ctx.strokeRect(
+        composedBox.x,
+        composedBox.y,
+        composedBox.width,
+        composedBox.height
+      );
+    }
+
+    // 清除选中元素
     ctx.restore();
 
     // TODO:3. 绘制缩放控制点
+  }
+
+  isPointInSelectedBox(point: IPoint) {
+    const selectedElements = this.editor.selectedElements.value;
+    if (selectedElements.length === 0) {
+      return false;
+    }
+
+    const bBoxes = selectedElements.map((element) => element.getBBox());
+    const composedBox = getRectsBBox(...bBoxes);
+    return isPointInRect(point, composedBox);
   }
 
   getTopHitElement(hitPointer: IPoint): Rect | null {

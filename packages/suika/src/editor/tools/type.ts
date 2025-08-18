@@ -6,3 +6,9 @@ export interface ITool {
   drag: (event: PointerEvent) => void;
   end: (event: PointerEvent) => void;
 }
+
+export interface IBaseTool {
+  start: (event: PointerEvent) => void;
+  drag: (event: PointerEvent) => void;
+  end: (event: PointerEvent) => void;
+}

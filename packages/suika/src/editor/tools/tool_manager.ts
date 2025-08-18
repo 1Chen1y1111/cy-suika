@@ -6,7 +6,7 @@ import { noop } from "../../utils/common";
 import EventEmitter from "../../utils/event_emitter";
 import type { Editor } from "../editor";
 import { DrawRectTool } from "./tool_draw_rect";
-import { SelectTool } from "./tool_select/tool_select";
+import { SelectTool } from "./tool_select";
 import type { ITool } from "./type";
 
 export class ToolManager {
