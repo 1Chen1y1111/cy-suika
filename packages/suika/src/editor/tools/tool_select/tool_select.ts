@@ -29,7 +29,10 @@ export class SelectTool implements ITool {
     // 3. 选中缩放或旋转控制点
     // 4. 选中 选中框 内部
 
-    this.lastPointer = { x: e.clientX, y: e.clientY };
+    this.lastPointer = {
+      x: e.clientX,
+      y: e.clientY,
+    };
 
     // 判断是否选中
     // FIXME: 没考虑描边的情况
@@ -43,10 +46,22 @@ export class SelectTool implements ITool {
     } else {
       this.editor.selectedElements.clear();
       this.editor.sceneGraph.render();
+
+      // 设置选区
+      this.editor.sceneGraph.setSelection(this.lastPointer);
     }
   }
 
-  drag(e: PointerEvent) {}
+  drag(e: PointerEvent) {
+    const width = e.clientX - this.lastPointer.x;
+    const height = e.clientY - this.lastPointer.y;
 
-  end(e: PointerEvent) {}
+    this.editor.sceneGraph.setSelection({ width, height });
+    this.editor.sceneGraph.render();
+  }
+
+  end(e: PointerEvent) {
+    this.editor.sceneGraph.selection = null;
+    this.editor.sceneGraph.render();
+  }
 }

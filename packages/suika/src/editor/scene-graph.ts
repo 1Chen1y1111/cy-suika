@@ -64,6 +64,14 @@ export class Rect {
 export class SceneGraph {
   // private map = new Map<string, any>();
   children: any[] = [];
+
+  selection: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null = null;
+
   constructor(private editor: Editor) {}
 
   // 添加矩形
@@ -100,7 +108,7 @@ export class SceneGraph {
       }
     }
 
-    // 2. 绘制它们
+    // 2. 绘制选中元素的包围盒
     // 清空画布 避免闪烁
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (let i = 0, len = visibleElements.length; i < len; i++) {
@@ -115,6 +123,18 @@ export class SceneGraph {
     // TODO: 3. 绘制辅助线
     if (this.editor.selectedElements.value.length) {
       this.highLightSelectedBox();
+    }
+
+    // 绘制选区
+    if (this.selection) {
+      ctx.save();
+      ctx.strokeStyle = this.editor.setting.selectionStroke;
+      ctx.fillStyle = this.editor.setting.selectionFill;
+
+      const { x, y, width, height } = this.selection;
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeRect(x, y, width, height);
+      ctx.restore();
     }
   }
 
@@ -152,5 +172,9 @@ export class SceneGraph {
       }
     }
     return null;
+  }
+
+  setSelection(partialRect: Partial<IRect>) {
+    this.selection = Object.assign({}, this.selection, partialRect);
   }
 }
