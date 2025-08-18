@@ -4,7 +4,7 @@
 
 import { noop } from "../../utils/common";
 import type { Editor } from "../editor";
-import { DrawRectTool } from "./tool.drawRect";
+import { DrawRectTool } from "./tool_draw_rect";
 import type { ITool } from "./type";
 
 export class ToolManager {

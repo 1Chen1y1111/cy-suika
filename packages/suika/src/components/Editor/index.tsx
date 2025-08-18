@@ -1,5 +1,5 @@
 import { useEffect, useRef, type FC } from "react";
-import { Editor as GraphEditor } from "./editor/editor";
+import { Editor as GraphEditor } from '../../editor/editor';
 
 const Editor: FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);

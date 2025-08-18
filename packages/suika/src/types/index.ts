@@ -11,3 +11,8 @@ export interface IPoint {
   x: number;
   y: number;
 }
+
+/**
+ * 数组长度必须大于等于 1 的数组
+ */
+export type INoEmptyArray<T> = [T, ...T[]];

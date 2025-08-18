@@ -52,10 +52,10 @@ export class DrawRectTool implements ITool {
 
     // 更新或创建矩形
     if (this.drawingRect) {
-      this.drawingRect.x(rect.x);
-      this.drawingRect.y(rect.y);
-      this.drawingRect.width(rect.width);
-      this.drawingRect.height(rect.height);
+      this.drawingRect.x = rect.x;
+      this.drawingRect.y = rect.y;
+      this.drawingRect.width = rect.width;
+      this.drawingRect.height = rect.height;
     } else {
       this.drawingRect = sceneGraph.addRect({
         ...rect,
@@ -64,6 +64,7 @@ export class DrawRectTool implements ITool {
     }
 
     // 渲染
+    this.editor.selectedElements.setItems([this.drawingRect]);
     sceneGraph.render();
   }
 
@@ -72,7 +73,7 @@ export class DrawRectTool implements ITool {
     if (this.drawingRect === null) {
       return;
     }
-    
+
     this.editor.commandManger.execCmd("AddRect", this.drawingRect);
     this.drawingRect = null;
   }

@@ -1,5 +1,5 @@
 import "./App.css";
-import Editor from "./editor";
+import Editor from "./components/Editor";
 
 function App() {
   return (

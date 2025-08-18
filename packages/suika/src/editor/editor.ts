@@ -3,7 +3,8 @@ import type { IBox } from "../types";
 import { CommandManager } from "./commands";
 import { SceneGraph } from "./scene-graph";
 import { Setting } from "./setting";
-import { ToolManager } from "./tools/toolManager";
+import SelectedElements from "./selected_elements";
+import { ToolManager } from "./tools/tool_manager";
 
 interface IEditorOptions {
   canvasElement: HTMLCanvasElement;
@@ -21,9 +22,11 @@ export class Editor {
   // 视口
   viewport: IBox;
   // 工具管理器
-  toolManage: ToolManager;
+  toolManager: ToolManager;
   // 命令管理器
   commandManger: CommandManager;
+  // 选中的元素
+  selectedElements: SelectedElements;
 
   constructor(options: IEditorOptions) {
     this.canvasElement = options.canvasElement;
@@ -34,9 +37,11 @@ export class Editor {
 
     this.setting = new Setting();
 
-    this.toolManage = new ToolManager(this);
+    this.toolManager = new ToolManager(this);
 
-    this.commandManger = new CommandManager(this.sceneGraph);
+    this.commandManger = new CommandManager(this);
+
+    this.selectedElements = new SelectedElements();
 
     // 设置视口
     this.setViewport({
@@ -62,7 +67,7 @@ export class Editor {
   }
 
   destroy() {
-    this.toolManage.unbindEvent();
+    this.toolManager.unbindEvent();
     hotkeys.unbind();
   }
 }

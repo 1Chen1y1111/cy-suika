@@ -1,3 +1,4 @@
+import type { Editor } from "./editor";
 import type { Rect, SceneGraph } from "./scene-graph";
 
 type ICmdName = "AddRect";
@@ -7,25 +8,20 @@ interface Command {
   undo: (...args: any) => any;
 }
 
-type IAddRectCommand = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
 export class CommandManager {
   redoStack: Command[] = [];
   undoStack: Command[] = [];
 
-  constructor(private sceneGraph: SceneGraph) {}
+  constructor(private editor: Editor) {}
 
   redo() {
     if (this.undoStack.length > 0) {
       const command = this.redoStack.pop();
       this.undoStack.push(command!);
       command?.redo();
-      this.sceneGraph.render();
+
+      this.editor.selectedElements.clear();
+      this.editor.sceneGraph.render();
     }
   }
 
@@ -34,14 +30,16 @@ export class CommandManager {
       const command = this.undoStack.pop();
       this.redoStack.push(command!);
       command?.undo();
-      this.sceneGraph.render();
+
+      this.editor.selectedElements.clear();
+      this.editor.sceneGraph.render();
     }
   }
 
   execCmd(cmdName: ICmdName, ...options: any[]) {
     if (cmdName === AddRectCommand.type) {
       const _options = options[0];
-      const cmd = new AddRectCommand(this.sceneGraph, _options);
+      const cmd = new AddRectCommand(this.editor.sceneGraph, _options);
       this.undoStack.push(cmd);
       this.redoStack = [];
     }
@@ -68,6 +66,6 @@ class AddRectCommand implements Command {
   }
 
   undo() {
-    this.idx = this.sceneGraph.removeChild(this.element);
+    this.idx = this.sceneGraph.removeChild(this.element) as unknown as number;
   }
 }
