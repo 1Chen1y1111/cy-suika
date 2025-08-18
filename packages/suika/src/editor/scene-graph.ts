@@ -1,6 +1,10 @@
-import type { IBox, IRect } from "../types";
+import type { IBox, IPoint, IRect } from "../types";
 import { genId } from "../utils/common";
-import { getRectsBBox, isRectIntersect } from "../utils/graphics";
+import {
+  getRectsBBox,
+  isPointInRect,
+  isRectIntersect,
+} from "../utils/graphics";
 import type { Editor } from "./editor";
 
 interface IGraph {
@@ -138,5 +142,15 @@ export class SceneGraph {
     ctx.restore();
 
     // TODO:3. 绘制缩放控制点
+  }
+
+  getTopHitElement(hitPointer: IPoint): Rect | null {
+    for (let i = this.children.length - 1; i >= 0; i--) {
+      const element = this.children[i];
+      if (isPointInRect(hitPointer, element.getBBox())) {
+        return element;
+      }
+    }
+    return null;
   }
 }
