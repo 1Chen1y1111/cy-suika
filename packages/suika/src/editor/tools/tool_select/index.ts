@@ -4,6 +4,7 @@ import type { Editor } from "../../editor";
 import type { IBaseTool, ITool } from "../type";
 import { DrawSelectionBox } from "./draw_select_box";
 import { SelectMoveTool } from "./move";
+import { SelectRotationTool } from "./rotation";
 
 export class SelectTool implements ITool {
   static type = "select";
@@ -14,17 +15,17 @@ export class SelectTool implements ITool {
   drawingRect: Rect | null = null;
 
   // 当前策略
-  currStrategy: IBaseTool;
+  currStrategy: IBaseTool | null;
 
   // 策略
   strategyMove: SelectMoveTool;
-
-  // 绘制选区框
   strategyDrawSelectionBox: DrawSelectionBox;
+  strategySelectRotation: SelectRotationTool;
 
   constructor(private editor: Editor) {
     this.strategyMove = new SelectMoveTool(editor);
     this.strategyDrawSelectionBox = new DrawSelectionBox(editor);
+    this.strategySelectRotation = new SelectRotationTool(editor);
     this.currStrategy = this.strategyMove;
   }
 
@@ -36,6 +37,7 @@ export class SelectTool implements ITool {
   inactive() {
     this.editor.canvasElement.style.cursor = "";
     this.editor.selectedElements.clear();
+    this.editor.sceneGraph.render();
   }
 
   start(e: PointerEvent) {
@@ -47,18 +49,18 @@ export class SelectTool implements ITool {
 
     this.lastPointer = {
       x: e.clientX,
-      y: e.clientY,
+      y: e.clientY + 10,
     };
 
+    this.currStrategy = null;
+
+    const sceneGraph = this.editor.sceneGraph;
+
     // 0. 是否点中 handler（缩放点）
-    // 1. 判断是否落在选中盒中
-    const isInSelectedBox = this.editor.sceneGraph.isPointInSelectedBox(
-      this.lastPointer
-    );
-    if (isInSelectedBox) {
-      this.currStrategy = this.strategyMove;
-    } else {
-      // 2. 判断是否选中 （FIXME: 没考虑描边的情况）
+    if (sceneGraph.isInRotationHandle(this.lastPointer)) {
+      this.currStrategy = this.strategySelectRotation;
+    } else if (sceneGraph.isPointInSelectedBox(this.lastPointer)) {
+      // 2. 点中一个元素 （FIXME: 没考虑描边的情况）
       const topHitElement = this.editor.sceneGraph.getTopHitElement(
         this.lastPointer
       );
@@ -73,14 +75,24 @@ export class SelectTool implements ITool {
       }
     }
 
+    if (!this.currStrategy) {
+      throw new Error("没有根据判断选择策略，代码有问题");
+    }
+
     this.currStrategy.start(e);
   }
 
   drag(e: PointerEvent) {
+    if (!this.currStrategy) {
+      throw new Error("没有根据判断选择策略，代码有问题");
+    }
     this.currStrategy.drag(e);
   }
 
   end(e: PointerEvent) {
+    if (!this.currStrategy) {
+      throw new Error("没有根据判断选择策略，代码有问题");
+    }
     this.currStrategy.end(e);
   }
 }

@@ -12,6 +12,12 @@ export interface IPoint {
   y: number;
 }
 
+export interface ICircle {
+  x: number;
+  y: number;
+  radius: number;
+}
+
 /**
  * 数组长度必须大于等于 1 的数组
  */
