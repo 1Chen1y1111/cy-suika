@@ -2,6 +2,9 @@ import type { IBox, ICircle, IPoint, IRect } from "../types";
 
 /**
  * 矩形是否相交
+ * @param rect1 矩形 1
+ * @param rect2 矩形 2
+ * @returns 是否相交
  */
 export function isRectIntersect(rect1: IRect, rect2: IRect) {
   return (
@@ -14,6 +17,9 @@ export function isRectIntersect(rect1: IRect, rect2: IRect) {
 
 /**
  * 根据两个坐标点确定一个矩形
+ * @param point1 点 1
+ * @param point2 点 2
+ * @returns 矩形
  */
 export function getRectByTwoCoord(point1: IPoint, point2: IPoint): IRect {
   return {
@@ -26,6 +32,8 @@ export function getRectByTwoCoord(point1: IPoint, point2: IPoint): IRect {
 
 /**
  * 求多个矩形组成的包围盒
+ * @param rects 矩形数组
+ * @returns 包围盒
  */
 export function getRectsBBox(...rects: IRect[]): IBox {
   if (rects.length === 0) {
@@ -63,6 +71,9 @@ export function getRectsBBox(...rects: IRect[]): IBox {
 
 /**
  * 点是否在矩形中
+ * @param point 点
+ * @param rect 矩形
+ * @returns 是否在矩形中
  */
 export function isPointInRect(point: IPoint, rect: IRect) {
   return (
@@ -75,6 +86,9 @@ export function isPointInRect(point: IPoint, rect: IRect) {
 
 /**
  * 点是否在圆形中
+ * @param point 点
+ * @param circle 圆形
+ * @returns 是否在圆形中
  */
 export function isPointInCircle(point: IPoint, circle: ICircle) {
   const dx = point.x - circle.x;
@@ -87,6 +101,9 @@ export function isPointInCircle(point: IPoint, circle: ICircle) {
 
 /**
  * 矩形 1 是否包含矩形 2
+ * @param rect1 矩形 1
+ * @param rect2 矩形 2
+ * @returns 是否包含
  */
 export function isRectContain(rect1: IRect, rect2: IRect) {
   return (
@@ -99,6 +116,8 @@ export function isRectContain(rect1: IRect, rect2: IRect) {
 
 /**
  * 获取矩形中心点
+ * @param rect 矩形
+ * @returns 中心点
  */
 export function getRectCenterPoint({
   x,
@@ -111,6 +130,11 @@ export function getRectCenterPoint({
 
 /**
  * 求向量到右侧轴(x正半轴)的夹角
+ * @param cx 中心点 x
+ * @param cy 中心点 y
+ * @param x 点 x
+ * @param y 点 y
+ * @returns 夹角
  */
 export function calRadian(cx: number, cy: number, x: number, y: number) {
   const a = [x - cx, y - cy];
@@ -133,6 +157,8 @@ export function calRadian(cx: number, cy: number, x: number, y: number) {
 
 /**
  * 弧度转角度
+ * @param radian 弧度
+ * @returns 角度
  */
 export function radian2Degree(radian: number) {
   return (radian * 180) / Math.PI;

@@ -49,24 +49,26 @@ export class SelectTool implements ITool {
 
     this.lastPointer = {
       x: e.clientX,
-      y: e.clientY + 10,
+      y: e.clientY,
     };
 
     this.currStrategy = null;
 
     const sceneGraph = this.editor.sceneGraph;
 
-    // 0. 是否点中 handler（缩放点）
+    // 0. 点中 handle（旋转点）
     if (sceneGraph.isInRotationHandle(this.lastPointer)) {
       this.currStrategy = this.strategySelectRotation;
-    } else if (sceneGraph.isPointInSelectedBox(this.lastPointer)) {
-      // 2. 点中一个元素 （FIXME: 没考虑描边的情况）
-      const topHitElement = this.editor.sceneGraph.getTopHitElement(
-        this.lastPointer
-      );
-      if (topHitElement) {
-        // 选中一个元素
-        this.editor.selectedElements.setItems([topHitElement]);
+    }
+    // 1. 点击落在选中盒中
+    else if (sceneGraph.isPointInSelectedBox(this.lastPointer)) {
+      this.currStrategy = this.strategyMove;
+    }
+    // 2. 点中一个元素 （FIXME: 没考虑描边的情况）
+    else {
+      const topHidElement = sceneGraph.getTopHitElement(this.lastPointer);
+      if (topHidElement) {
+        this.editor.selectedElements.setItems([topHidElement]);
         this.editor.sceneGraph.render();
         this.currStrategy = this.strategyMove;
       } else {

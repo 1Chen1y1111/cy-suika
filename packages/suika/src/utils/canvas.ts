@@ -4,6 +4,10 @@
 
 /**
  * 绘制圆
+ * @param ctx 画布
+ * @param cx 圆心 x
+ * @param cy 圆心 y
+ * @param radius 半径
  */
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -20,13 +24,18 @@ export const drawCircle = (
 
 /**
  * 绘制时应用旋转
+ * @param ctx 画布
+ * @param angle 旋转角度
+ * @param cx 旋转中心点 x
+ * @param cy 旋转中心点 y
  */
-export const rotateTransform = (
+export const rotateInCanvas = (
   ctx: CanvasRenderingContext2D,
   angle: number,
   cx?: number,
   cy?: number
 ) => {
+  // 如果传了中心点，则先平移到中心点，再旋转，再平移回来
   const hasCenterParam = cx !== undefined && cy !== undefined;
   if (hasCenterParam) {
     ctx.translate(cx, cy);

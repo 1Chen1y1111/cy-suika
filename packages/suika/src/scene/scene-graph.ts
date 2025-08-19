@@ -1,5 +1,5 @@
 import type { IBox, IPoint, IRect } from "../types";
-import { drawCircle, rotateTransform } from "../utils/canvas";
+import { drawCircle, rotateInCanvas } from "../utils/canvas";
 import { genId } from "../utils/common";
 import {
   getRectCenterPoint,
@@ -9,7 +9,8 @@ import {
   isRectContain,
   isRectIntersect,
 } from "../utils/graphics";
-import type { Editor } from "./editor";
+import { Editor } from "../editor/editor";
+import { transformRotate } from "../utils/transform";
 
 interface IGraph {
   x: number;
@@ -125,7 +126,16 @@ export class SceneGraph {
       if (element instanceof Rect) {
         ctx.fillStyle = element.fill;
         // ctx.strokeStyle = element._stroke;
+        if (element.rotation) {
+          const cx = element.x + element.width / 2;
+          const cy = element.y + element.height / 2;
+          ctx.save();
+          rotateInCanvas(ctx, element.rotation, cx, cy);
+        }
         ctx.fillRect(element.x, element.y, element.width, element.height);
+        if (element.rotation) {
+          ctx.restore();
+        }
       }
     }
 
@@ -155,31 +165,35 @@ export class SceneGraph {
       ctx.strokeStyle = setting.handleRotationStroke;
       ctx.fillStyle = setting.handleRotationFill;
       ctx.lineWidth = setting.handleRotationStrokeWidth;
-      const selectedElements = this.editor.selectedElements.value;
-      if (selectedElements.length === 1) {
-        // TODO: 多个元素被选中的情况晚点实现
-        const [cx, cy] = getRectCenterPoint(selectedElements[0]);
-        rotateTransform(ctx, selectedElements[0].rotation, cx, cy);
-      }
+
       drawCircle(ctx, rotation.x, rotation.y, setting.handleRotationRadius);
       ctx.restore();
     }
   }
 
   /**
-   * 光标落在旋转控制点上
+   * 光标是否落在旋转控制点上
+   * @param point 点
+   * @returns 是否在旋转控制点上
    */
   isInRotationHandle(point: IPoint) {
     if (!this.handle) {
       return false;
     }
+
+    // 计算旋转后的 x 和 y
+    const rotationPoint = this.handle.rotation;
+
     return isPointInCircle(point, {
-      x: this.handle.rotation.x,
-      y: this.handle.rotation.y,
+      x: rotationPoint.x,
+      y: rotationPoint.y,
       radius: this.editor.setting.handleRotationRadius,
     });
   }
 
+  /**
+   * 高亮选中盒
+   */
   private highLightSelectedBox() {
     // 1. 计算选中盒
     const selectedElements = this.editor.selectedElements.value;
@@ -199,7 +213,7 @@ export class SceneGraph {
       ctx.strokeStyle = this.editor.setting.guideBBoxStroke;
       ctx.strokeRect(bBox.x, bBox.y, bBox.width, bBox.height);
       const [cx, cy] = getRectCenterPoint(bBox);
-      rotateTransform(ctx, selectedElements[i].rotation, cx, cy);
+      rotateInCanvas(ctx, selectedElements[i].rotation, cx, cy);
       ctx.strokeRect(bBox.x, bBox.y, bBox.width, bBox.height);
       ctx.restore();
     }
@@ -221,6 +235,11 @@ export class SceneGraph {
     ctx.restore();
   }
 
+  /**
+   * 点是否在选中盒内
+   * @param point 点
+   * @returns 是否在选中盒内
+   */
   isPointInSelectedBox(point: IPoint) {
     const selectedElements = this.editor.selectedElements.value;
     if (selectedElements.length === 0) {
@@ -232,20 +251,41 @@ export class SceneGraph {
     return isPointInRect(point, composedBox);
   }
 
+  /**
+   * 获取最顶层的点击命中元素
+   * @param hitPointer 命中点
+   * @returns 命中元素
+   */
   getTopHitElement(hitPointer: IPoint): Rect | null {
     for (let i = this.children.length - 1; i >= 0; i--) {
       const element = this.children[i];
-      if (isPointInRect(hitPointer, element.getBBox())) {
+      const bBox = element.getBBox();
+
+      // "点击点" 根据图形进行 反旋转旋转
+      const [cx, cy] = getRectCenterPoint(bBox);
+      const rotatedHitPointer = element.rotation
+        ? transformRotate(hitPointer, -element.rotation, cx, cy)
+        : hitPointer;
+
+      if (isPointInRect(rotatedHitPointer, element.getBBox())) {
         return element;
       }
     }
     return null;
   }
 
+  /**
+   * 设置选区
+   * @param partialRect 选区
+   */
   setSelection(partialRect: Partial<IRect>) {
     this.selection = Object.assign({}, this.selection, partialRect);
   }
 
+  /**
+   * 获取选区内的元素
+   * @returns 选区内的元素
+   */
   getElementsInSelection() {
     const selection = this.selection;
     if (selection === null) {
@@ -264,6 +304,10 @@ export class SceneGraph {
     return containedElements;
   }
 
+  /**
+   * 获取变换控制点
+   * @returns 变换控制点
+   */
   getTransformHandle() {
     /**
      * rotation: 旋转方向为正北方向
@@ -278,11 +322,24 @@ export class SceneGraph {
     const selectedElements = this.editor.selectedElements.value;
     if (selectedElements.length === 1) {
       const { x, y, width } = selectedElements[0];
+
+      // 旋转位置
+      let rotation = {
+        x: x + width / 2,
+        y: y - 14,
+      };
+
+      const [cx, cy] = this.editor.selectedElements.getCenterPoint();
+
+      rotation = transformRotate(
+        rotation,
+        this.editor.selectedElements.value[0].rotation,
+        cx,
+        cy
+      );
+
       return {
-        rotation: {
-          x: x + width / 2,
-          y: y - 14,
-        },
+        rotation,
       };
     } else {
       return null;

@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { useContext, useEffect, useState } from "react";
 import { EditorContext } from "../context";
+import './Toolbar.scss';
 
 export function ToolBar() {
   const editor = useContext(EditorContext);
