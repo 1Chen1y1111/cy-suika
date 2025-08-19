@@ -261,21 +261,26 @@ export class SceneGraph {
     ctx.restore();
   }
 
-  /**
-   * 点是否在选中盒内
-   * @param point 点
-   * @returns 是否在选中盒内
-   */
   isPointInSelectedBox(point: IPoint) {
     const selectedElements = this.editor.selectedElements.value;
     if (selectedElements.length === 0) {
       return false;
     }
+
     const bBoxes = selectedElements.map((element) =>
       element.getBBox({ withRotation: true })
     );
-    const composedBox = getRectsBBox(...bBoxes);
-    return isPointInRect(point, composedBox);
+    const composedBBox = getRectsBBox(...bBoxes);
+    // 单个元素，要考虑旋转
+    if (selectedElements.length === 1) {
+      const element = selectedElements[0];
+      const [cx, cy] = getRectCenterPoint(element);
+      point = arr2point(
+        transformRotate(point.x, point.y, element.rotation, cx, cy)
+      );
+    } else {
+      return isPointInRect(point, composedBBox);
+    }
   }
 
   /**
