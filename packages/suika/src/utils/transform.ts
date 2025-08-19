@@ -39,20 +39,22 @@ export function transform(
 
 /**
  * 旋转
- * @param vector 向量
+ * @param x
+ * @param y
  * @param radian 旋转角度
  * @param cx 旋转中心点x
  * @param cy 旋转中心点y
  * @returns 变换后的向量
  */
 export function transformRotate(
-  { x, y }: IVector,
+  x: number,
+  y: number,
   radian: number,
   cx: number,
   cy: number
 ) {
-  return {
-    x: (x - cx) * Math.cos(radian) - (y - cy) * Math.sin(radian) + cx,
-    y: (x - cx) * Math.sin(radian) + (y - cy) * Math.cos(radian) + cy,
-  };
+  return [
+    (x - cx) * Math.cos(radian) - (y - cy) * Math.sin(radian) + cx,
+    (x - cx) * Math.sin(radian) + (y - cy) * Math.cos(radian) + cy,
+  ];
 }
