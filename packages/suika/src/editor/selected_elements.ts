@@ -1,4 +1,4 @@
-import type { Rect } from "../scene/scene-graph";
+import type { Rect } from "../scene/rect";
 import { getRectCenterPoint } from "../utils/graphics";
 
 export default class SelectedElements {

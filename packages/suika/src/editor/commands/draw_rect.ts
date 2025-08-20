@@ -1,4 +1,5 @@
-import type { Rect, SceneGraph } from "../../scene/scene-graph";
+import type { Rect } from "../../scene/rect";
+import type { SceneGraph } from "../../scene/scene-graph";
 import type { ICommand } from "./type";
 
 /**

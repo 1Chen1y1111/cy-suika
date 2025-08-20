@@ -1,4 +1,4 @@
-import type { Rect } from "../../../scene/scene-graph";
+import type { Rect } from "../../../scene/rect";
 import type { IPoint } from "../../../types";
 import type { Editor } from "../../editor";
 import type { IBaseTool, ITool } from "../type";

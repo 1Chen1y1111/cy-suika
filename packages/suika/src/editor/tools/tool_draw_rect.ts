@@ -2,7 +2,7 @@
  * 绘制矩形工具
  */
 
-import type { Rect } from "../../scene/scene-graph";
+import type { Rect } from "../../scene/rect";
 import type { IPoint } from "../../types";
 import { getRectByTwoCoord } from "../../utils/graphics";
 import type { Editor } from "../editor";
