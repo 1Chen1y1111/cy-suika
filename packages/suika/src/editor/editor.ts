@@ -71,9 +71,11 @@ export class Editor {
       if (hotkeys.shift) {
         if (event.type === "keydown") {
           this.isShiftPressing = true;
-        } else if (event.type === "keyup") {
-          this.isShiftPressing = false;
         }
+      }
+
+      if (event.type === "keyup") {
+        this.isShiftPressing = false;
       }
     });
   }
