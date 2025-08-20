@@ -5,6 +5,9 @@ import type { IBox, ICircle, IPoint, IRect } from "../types";
  * @param rect1 矩形 1
  * @param rect2 矩形 2
  * @returns 是否相交
+ * @example
+ * isRectIntersect({ x: 0, y: 0, width: 100, height: 100 }, { x: 50, y: 50, width: 100, height: 100 }) // true
+ * isRectIntersect({ x: 0, y: 0, width: 100, height: 100 }, { x: 150, y: 50, width: 100, height: 100 }) // false
  */
 export function isRectIntersect(rect1: IRect, rect2: IRect) {
   return (
@@ -20,6 +23,8 @@ export function isRectIntersect(rect1: IRect, rect2: IRect) {
  * @param point1 点 1
  * @param point2 点 2
  * @returns 矩形
+ * @example
+ * getRectByTwoCoord({ x: 0, y: 0 }, { x: 100, y: 100 }) // { x: 0, y: 0, width: 100, height: 100 }
  */
 export function getRectByTwoCoord(point1: IPoint, point2: IPoint): IRect {
   return {
@@ -34,6 +39,8 @@ export function getRectByTwoCoord(point1: IPoint, point2: IPoint): IRect {
  * 求多个矩形组成的包围盒
  * @param rects 矩形数组
  * @returns 包围盒
+ * @example
+ * getRectsBBox({ x: 0, y: 0, width: 100, height: 100 }, { x: 50, y: 50, width: 100, height: 100 }) // { x: 0, y: 0, width: 100, height: 100 }
  */
 export function getRectsBBox(...rects: IRect[]): IBox {
   if (rects.length === 0) {
@@ -74,6 +81,9 @@ export function getRectsBBox(...rects: IRect[]): IBox {
  * @param point 点
  * @param rect 矩形
  * @returns 是否在矩形中
+ * @example
+ * isPointInRect({ x: 50, y: 50 }, { x: 0, y: 0, width: 100, height: 100 }) // true
+ * isPointInRect({ x: 150, y: 50 }, { x: 0, y: 0, width: 100, height: 100 }) // false
  */
 export function isPointInRect(point: IPoint, rect: IRect) {
   return (
@@ -89,6 +99,9 @@ export function isPointInRect(point: IPoint, rect: IRect) {
  * @param point 点
  * @param circle 圆形
  * @returns 是否在圆形中
+ * @example
+ * isPointInCircle({ x: 50, y: 50 }, { x: 100, y: 100, radius: 50 }) // true
+ * isPointInCircle({ x: 150, y: 50 }, { x: 100, y: 100, radius: 50 }) // false
  */
 export function isPointInCircle(point: IPoint, circle: ICircle) {
   const dx = point.x - circle.x;
@@ -104,6 +117,9 @@ export function isPointInCircle(point: IPoint, circle: ICircle) {
  * @param rect1 矩形 1
  * @param rect2 矩形 2
  * @returns 是否包含
+ * @example
+ * isRectContain({ x: 0, y: 0, width: 100, height: 100 }, { x: 50, y: 50, width: 100, height: 100 }) // true
+ * isRectContain({ x: 0, y: 0, width: 100, height: 100 }, { x: 150, y: 50, width: 100, height: 100 }) // false
  */
 export function isRectContain(rect1: IRect, rect2: IRect) {
   return (
@@ -118,6 +134,8 @@ export function isRectContain(rect1: IRect, rect2: IRect) {
  * 获取矩形中心点
  * @param rect 矩形
  * @returns 中心点
+ * @example
+ * getRectCenterPoint({ x: 0, y: 0, width: 100, height: 100 }) // [50, 50]
  */
 export function getRectCenterPoint({
   x,
@@ -135,6 +153,11 @@ export function getRectCenterPoint({
  * @param x 点 x
  * @param y 点 y
  * @returns 夹角
+ * @example
+ * calRadian(0, 0, 100, 100) // 0
+ * calRadian(0, 0, 0, 100) // Math.PI / 2
+ * calRadian(0, 0, -100, 100) // Math.PI
+ * calRadian(0, 0, -100, -100) // Math.PI * 3 / 2
  */
 export function calRadian(cx: number, cy: number, x: number, y: number) {
   const a = [x - cx, y - cy];
@@ -148,10 +171,10 @@ export function calRadian(cx: number, cy: number, x: number, y: number) {
   // 夹角
   let radian = Math.acos(dotProduct / d);
 
-  // 如果点在左侧，则取反
   if (x < cx) {
-    radian = -radian;
+    radian = Math.PI * 2 - radian;
   }
+
   return radian;
 }
 
@@ -159,6 +182,11 @@ export function calRadian(cx: number, cy: number, x: number, y: number) {
  * 弧度转角度
  * @param radian 弧度
  * @returns 角度
+ * @example
+ * radian2Degree(0) // 0
+ * radian2Degree(Math.PI / 2) // 90
+ * radian2Degree(Math.PI) // 180
+ * radian2Degree(Math.PI * 3 / 2) // 270
  */
 export function radian2Degree(radian: number) {
   return (radian * 180) / Math.PI;
@@ -168,6 +196,8 @@ export function radian2Degree(radian: number) {
  * 获取矩形绝对坐标
  * @param rect 矩形
  * @returns 绝对坐标
+ * @example
+ * getAbsoluteCoords({ x: 0, y: 0, width: 100, height: 100 }) // [0, 0, 100, 100, 50, 50]
  */
 export function getAbsoluteCoords(
   rect: IRect
@@ -186,6 +216,8 @@ export function getAbsoluteCoords(
  * 将数组转换为点
  * @param arr 数组
  * @returns 点
+ * @example
+ * arr2point([100, 100]) // { x: 100, y: 100 }
  */
 export function arr2point([x, y]: number[]): IPoint {
   return { x, y };

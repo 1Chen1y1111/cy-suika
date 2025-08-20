@@ -8,6 +8,8 @@
  * @param cx 圆心 x
  * @param cy 圆心 y
  * @param radius 半径
+ * @example
+ * drawCircle(ctx, 100, 100, 50);
  */
 export const drawCircle = (
   ctx: CanvasRenderingContext2D,
@@ -28,6 +30,8 @@ export const drawCircle = (
  * @param angle 旋转角度
  * @param cx 旋转中心点 x
  * @param cy 旋转中心点 y
+ * @example
+ * rotateInCanvas(ctx, Math.PI / 4, 100, 100);
  */
 export const rotateInCanvas = (
   ctx: CanvasRenderingContext2D,

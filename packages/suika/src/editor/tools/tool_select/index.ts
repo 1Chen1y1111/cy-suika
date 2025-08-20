@@ -81,6 +81,7 @@ export class SelectTool implements ITool {
       throw new Error("没有根据判断选择策略，代码有问题");
     }
 
+    this.currStrategy.active();
     this.currStrategy.start(e);
   }
 
@@ -96,5 +97,6 @@ export class SelectTool implements ITool {
       throw new Error("没有根据判断选择策略，代码有问题");
     }
     this.currStrategy.end(e);
+    this.currStrategy.inactive();
   }
 }

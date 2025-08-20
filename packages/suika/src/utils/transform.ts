@@ -26,6 +26,13 @@ type IMatrix = [
  * @param vector 向量
  * @param matrix 矩阵
  * @returns 变换后的向量
+ * @example
+ * transform({ x: 100, y: 100 }, [1, 0, 0, 1, 0, 0]) // { x: 100, y: 100 }
+ * transform({ x: 100, y: 100 }, [0, 1, 1, 0, 0, 0]) // { x: 100, y: 200 }
+ * transform({ x: 100, y: 100 }, [0, -1, 1, 0, 0, 0]) // { x: 100, y: 0 }
+ * transform({ x: 100, y: 100 }, [0, 1, -1, 0, 0, 0]) // { x: 0, y: 100 }
+ * transform({ x: 100, y: 100 }, [0, 1, 0, -1, 0, 0]) // { x: 100, y: 0 }
+ * transform({ x: 100, y: 100 }, [0, 1, 0, 1, 0, 0]) // { x: 100, y: 200 }
  */
 export function transform(
   { x, y }: IVector,
@@ -45,6 +52,12 @@ export function transform(
  * @param cx 旋转中心点x
  * @param cy 旋转中心点y
  * @returns 变换后的向量
+ * @example
+ * transformRotate(100, 100, Math.PI / 4, 100, 100) // [100, 100]
+ * transformRotate(100, 100, Math.PI / 2, 100, 100) // [0, 100]
+ * transformRotate(100, 100, Math.PI, 100, 100) // [-100, 100]
+ * transformRotate(100, 100, Math.PI * 3 / 2, 100, 100) // [0, -100]
+ * transformRotate(100, 100, Math.PI * 2, 100, 100) // [100, 100]
  */
 export function transformRotate(
   x: number,

@@ -9,15 +9,23 @@ import type { IBaseTool } from "../type";
  * 移动元素场景
  */
 export class SelectMoveTool implements IBaseTool {
-  lastPointer: IPoint = { x: -1, y: -1 };
+  startPointer: IPoint = { x: -1, y: -1 };
   startPoints: IPoint[] = [];
   dx = 0;
   dy = 0;
 
   constructor(private editor: Editor) {}
 
+  active() {
+    // do nothing
+  }
+
+  inactive() {
+    // do nothing
+  }
+
   start(e: PointerEvent) {
-    this.lastPointer = {
+    this.startPointer = {
       x: e.clientX,
       y: e.clientY,
     };
@@ -32,8 +40,8 @@ export class SelectMoveTool implements IBaseTool {
   drag(e: PointerEvent) {
     const x = e.clientX;
     const y = e.clientY;
-    const dx = (this.dx = x - this.lastPointer.x);
-    const dy = (this.dy = y - this.lastPointer.y);
+    const dx = (this.dx = x - this.startPointer.x);
+    const dy = (this.dy = y - this.startPointer.y);
     const selectedElements = this.editor.selectedElements.value;
     const startPoints = this.startPoints;
 

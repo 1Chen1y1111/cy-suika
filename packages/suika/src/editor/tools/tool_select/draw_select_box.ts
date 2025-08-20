@@ -12,6 +12,14 @@ export class DrawSelectionBox implements IBaseTool {
 
   constructor(private editor: Editor) {}
 
+  active() {
+    // do nothing
+  }
+
+  inactive() {
+    // do nothing
+  }
+
   start(e: PointerEvent) {
     this.lastPointer = {
       x: e.clientX,

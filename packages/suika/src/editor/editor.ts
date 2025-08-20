@@ -28,6 +28,8 @@ export class Editor {
   // 选中的元素
   selectedElements: SelectedElements;
 
+  isShiftPressing = false;
+
   constructor(options: IEditorOptions) {
     this.canvasElement = options.canvasElement;
 
@@ -57,12 +59,22 @@ export class Editor {
   }
 
   bindHotkeys() {
-    hotkeys("ctrl+z, command+z", { keyup: true }, () => {
+    hotkeys("ctrl+z, command+z", { keydown: true }, () => {
       this.commandManger.undo();
     });
 
-    hotkeys("ctrl+shift+z, command+shift+z", { keyup: true }, () => {
+    hotkeys("ctrl+shift+z, command+shift+z", { keydown: true }, () => {
       this.commandManger.redo();
+    });
+
+    hotkeys("*", { keydown: true, keyup: true }, (event) => {
+      if (hotkeys.shift) {
+        if (event.type === "keydown") {
+          this.isShiftPressing = true;
+        } else if (event.type === "keyup") {
+          this.isShiftPressing = false;
+        }
+      }
     });
   }
 
