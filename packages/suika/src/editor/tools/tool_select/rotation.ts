@@ -36,11 +36,7 @@ export class SelectRotationTool implements IBaseTool {
   }
 
   start(e: PointerEvent) {
-    this.startPointer = {
-      x: e.clientX,
-      y: e.clientY,
-    };
-
+    this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     this.lastPointer = null;
 
     const selectedElements = this.editor.selectedElements.value;
@@ -48,10 +44,7 @@ export class SelectRotationTool implements IBaseTool {
   }
 
   drag(e: PointerEvent) {
-    this.lastPointer = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
 
     this.rotateSelectedElements();
   }

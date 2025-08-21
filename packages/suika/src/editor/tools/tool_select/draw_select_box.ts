@@ -21,10 +21,7 @@ export class DrawSelectionBox implements IBaseTool {
   }
 
   start(e: PointerEvent) {
-    this.lastPointer = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
 
     this.editor.selectedElements.clear();
 
@@ -35,16 +32,15 @@ export class DrawSelectionBox implements IBaseTool {
   }
 
   drag(e: PointerEvent) {
-    const box = getRectByTwoCoord(this.lastPointer, {
-      x: e.clientX,
-      y: e.clientY,
-    });
+    const pointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+
+    const box = getRectByTwoCoord(this.lastPointer, pointer);
 
     this.editor.sceneGraph.setSelection(box);
     this.editor.sceneGraph.render();
   }
 
-  end(e: PointerEvent) {
+  end() {
     const elements = this.editor.sceneGraph.getElementsInSelection();
     this.editor.selectedElements.setItems(elements);
     this.editor.sceneGraph.selection = null;
