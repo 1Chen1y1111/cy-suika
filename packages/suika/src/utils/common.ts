@@ -45,3 +45,65 @@ export const getClosestVal = (value: number, segment: number) => {
   const right = segment * (n + 1);
   return value - left <= right - value ? left : right;
 };
+
+/**
+ * 保留小数
+ * @param n 数字
+ * @param digit 小数位数
+ * @returns 保留小数后的数字
+ * @example
+ * ceil(10.5, 1) // 10.5
+ * ceil(10.5, 2) // 10.5
+ * ceil(10.5, 3) // 10.5
+ */
+export const ceil = (n: number, digit = 1) => {
+  return Number(n.toFixed(digit));
+};
+
+/**
+ * viewport 坐标转 scene 坐标
+ * @param x 水平坐标
+ * @param y 垂直坐标
+ * @param zoom 缩放比例
+ * @param scrollX 水平滚动位置
+ * @param scrollY 垂直滚动位置
+ * @returns scene 坐标对象
+ * @example
+ * viewportCoordsToSceneUtil(100, 100, 2, 50, 50) // { x: 100, y: 100 }
+ */
+export const viewportCoordsToSceneUtil = (
+  x: number,
+  y: number,
+  zoom: number,
+  scrollX: number,
+  scrollY: number
+) => {
+  return {
+    x: scrollX + x / zoom,
+    y: scrollY + y / zoom,
+  };
+};
+
+/**
+ * scene 坐标转 viewport 坐标
+ * @param x 水平坐标
+ * @param y 垂直坐标
+ * @param zoom 缩放比例
+ * @param scrollX 水平滚动位置
+ * @param scrollY 垂直滚动位置
+ * @returns viewport 坐标对象
+ * @example
+ * sceneCoordsToViewportUtil(100, 100, 2, 50, 50) // { x: 100, y: 100 }
+ */
+export const sceneCoordsToViewportUtil = (
+  x: number,
+  y: number,
+  zoom: number,
+  scrollX: number,
+  scrollY: number
+) => {
+  return {
+    x: (x - scrollX) * zoom,
+    y: (y - scrollY) * zoom,
+  };
+};

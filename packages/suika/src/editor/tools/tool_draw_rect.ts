@@ -9,20 +9,14 @@ import type { Editor } from "../editor";
 import type { ITool } from "./type";
 
 export class DrawRectTool implements ITool {
-  // 静态成员只能通过类名访问
   static type = "drawRect";
   type = "drawRect";
-
-  // 上一次的鼠标位置
   lastPointer: IPoint = { x: -1, y: -1 };
-
-  // 正在绘制的矩形
   drawingRect: Rect | null = null;
 
   constructor(private editor: Editor) {}
 
   active() {
-    // 设置鼠标样式
     this.editor.canvasElement.style.cursor = "crosshair";
   }
 
@@ -31,22 +25,21 @@ export class DrawRectTool implements ITool {
   }
 
   start(e: PointerEvent) {
-    this.lastPointer = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    console.log("🚀 ~ 转换前:", e.clientX, e.clientY);
+
+    this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+
+    console.log("🚀 ~ 转换后", this.lastPointer);
   }
 
   drag(e: PointerEvent) {
     // 当前鼠标位置
-    const pointer: IPoint = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    const pointer: IPoint = this.editor.viewportCoordsToScene(
+      e.clientX,
+      e.clientY
+    );
 
-    //  拖拽
     const sceneGraph = this.editor.sceneGraph;
-    // 起点
     const lastPointer = this.lastPointer;
 
     const rect = getRectByTwoCoord(lastPointer, pointer);
@@ -69,8 +62,7 @@ export class DrawRectTool implements ITool {
     sceneGraph.render();
   }
 
-  end(e: PointerEvent) {
-    // 释放
+  end() {
     if (this.drawingRect === null) {
       return;
     }

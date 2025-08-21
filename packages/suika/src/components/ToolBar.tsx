@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { useContext, useEffect, useState } from "react";
 import { EditorContext } from "../context";
-import './Toolbar.scss';
+import "./Toolbar.scss";
 
 export function ToolBar() {
   const editor = useContext(EditorContext);
@@ -34,6 +34,14 @@ export function ToolBar() {
         }}
       >
         选择
+      </button>
+      <button
+        className={classNames({ active: tool === "dragCanvas" })}
+        onClick={() => {
+          editor?.toolManager.setTool("dragCanvas");
+        }}
+      >
+        拖拽画布
       </button>
     </div>
   );

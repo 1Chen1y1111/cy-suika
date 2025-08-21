@@ -1,34 +1,40 @@
 import hotkeys from "hotkeys-js";
-import type { IBox } from "../types";
 import { Setting } from "./setting";
 import SelectedElements from "./selected_elements";
 import { ToolManager } from "./tools/tool_manager";
 import { CommandManager } from "./commands/commands";
 import { SceneGraph } from "../scene/scene-graph";
+import { ZoomManager } from "./zoom_manager";
+import { ViewportManager } from "./viewport_manager";
+import {
+  noop,
+  sceneCoordsToViewportUtil,
+  viewportCoordsToSceneUtil,
+} from "../utils/common";
 
 interface IEditorOptions {
   canvasElement: HTMLCanvasElement;
 }
 
 export class Editor {
-  // 画布元素
   canvasElement: HTMLCanvasElement;
-  // 画布上下文
   ctx: CanvasRenderingContext2D;
-  // 图形树
   sceneGraph: SceneGraph;
-  // 设置
+
   setting: Setting;
-  // 视口
-  viewport: IBox;
-  // 工具管理器
+
+  viewportManager: ViewportManager;
   toolManager: ToolManager;
-  // 命令管理器
   commandManger: CommandManager;
-  // 选中的元素
+  zoomManager: ZoomManager;
+
   selectedElements: SelectedElements;
 
   isShiftPressing = false;
+  isCtrlPressing = false;
+  isCommandPressing = false;
+
+  unbindScrollEventToZoom: () => void = noop;
 
   constructor(options: IEditorOptions) {
     this.canvasElement = options.canvasElement;
@@ -39,26 +45,26 @@ export class Editor {
 
     this.setting = new Setting();
 
+    this.viewportManager = new ViewportManager(this);
     this.toolManager = new ToolManager(this);
-
     this.commandManger = new CommandManager(this);
+    this.zoomManager = new ZoomManager(this);
 
     this.selectedElements = new SelectedElements();
 
     // 设置视口
-    this.setViewport({
+    this.viewportManager.setViewport({
       x: 0,
       y: 0,
       width: document.body.clientWidth,
       height: document.body.clientHeight,
     });
+
+    this.bindHotkeys();
+    this.bindWheelEventToZoom();
   }
 
-  setViewport(box: IBox) {
-    this.viewport = { ...box };
-  }
-
-  bindHotkeys() {
+  private bindHotkeys() {
     hotkeys("ctrl+z, command+z", { keydown: true }, () => {
       this.commandManger.undo();
     });
@@ -74,14 +80,83 @@ export class Editor {
         }
       }
 
+      if (hotkeys.ctrl) {
+        if (event.type === "keydown") {
+          this.isCtrlPressing = true;
+        }
+      }
+
+      if (hotkeys.command) {
+        if (event.type === "keydown") {
+          this.isCommandPressing = true;
+        }
+      }
+
       if (event.type === "keyup") {
         this.isShiftPressing = false;
+        this.isCtrlPressing = false;
+        this.isCommandPressing = false;
       }
     });
+  }
+
+  private bindWheelEventToZoom() {
+    const handler = (event: WheelEvent) => {
+      event.preventDefault();
+
+      if (this.isCtrlPressing || this.isCommandPressing) {
+        const cx = event.clientX;
+        const cy = event.clientY;
+
+        // 放大
+        if (event.deltaY > 0) {
+          this.zoomManager.zoomOut(cx, cy);
+          this.sceneGraph.render();
+        }
+        // 缩小
+        else if (event.deltaY < 0) {
+          this.zoomManager.zoomIn(cx, cy);
+          this.sceneGraph.render();
+        }
+      } else {
+        const zoom = this.zoomManager.getZoom();
+        this.viewportManager.translate(
+          event.deltaX / zoom,
+          event.deltaY / zoom
+        );
+        this.sceneGraph.render();
+      }
+    };
+
+    this.canvasElement.addEventListener("wheel", handler);
+
+    this.unbindScrollEventToZoom = () => {
+      this.canvasElement.removeEventListener("wheel", handler);
+    };
   }
 
   destroy() {
     this.toolManager.unbindEvent();
     hotkeys.unbind();
+  }
+
+  /**
+   * 视口坐标 转 场景坐标
+   */
+  viewportCoordsToScene(x: number, y: number) {
+    const zoom = this.zoomManager.getZoom();
+    const { x: scrollX, y: scrollY } = this.viewportManager.getViewport();
+
+    return viewportCoordsToSceneUtil(x, y, zoom, scrollX, scrollY);
+  }
+
+  /**
+   * 场景坐标 转 视口坐标
+   */
+  sceneCoordsToViewport(x: number, y: number) {
+    const zoom = this.zoomManager.getZoom();
+    const { x: scrollX, y: scrollY } = this.viewportManager.getViewport();
+
+    return sceneCoordsToViewportUtil(x, y, zoom, scrollX, scrollY);
   }
 }
