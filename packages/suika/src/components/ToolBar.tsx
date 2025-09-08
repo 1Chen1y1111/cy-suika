@@ -9,11 +9,12 @@ const ToolBar: FC = () => {
 
   useEffect(() => {
     if (editor) {
+      setTool(editor.toolManager.getToolName() || "drawRect");
       editor.toolManager.on("change", (toolName: string) => {
         setTool(toolName);
       });
     }
-  });
+  }, [editor]);
 
   return (
     <div className="suika-tool-bar">
