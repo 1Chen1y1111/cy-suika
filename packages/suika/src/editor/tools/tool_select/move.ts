@@ -54,7 +54,7 @@ export class SelectMoveTool implements IBaseTool {
     this.editor.sceneGraph.render();
   }
 
-  end(e: PointerEvent) {
+  end() {
     this.editor.commandManger.pushCommand(
       new MoveElementsCommand(
         this.editor.selectedElements.value,

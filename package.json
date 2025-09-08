@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "pnpm --filter @suika/suika dev"
+    "init": "pnpm install && pnpm run build",
+    "dev": "pnpm --filter @suika/suika dev",
+    "build": "pnpm --filter @suika/suika build"
   },
   "keywords": [],
   "author": "1Chen1y1111",
