@@ -25,11 +25,8 @@ export class DrawRectTool implements ITool {
   }
 
   start(e: PointerEvent) {
-    console.log("🚀 ~ 转换前:", e.clientX, e.clientY);
-
     this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
-
-    console.log("🚀 ~ 转换后", this.lastPointer);
+    this.drawingRect = null;
   }
 
   drag(e: PointerEvent) {
@@ -62,12 +59,25 @@ export class DrawRectTool implements ITool {
     sceneGraph.render();
   }
 
-  end() {
+  end(e: PointerEvent) {
+    const endPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     if (this.drawingRect === null) {
-      return;
+      const { x: cx, y: cy } = endPointer;
+      const width = this.editor.setting.drawRectDefaultWidth;
+      const height = this.editor.setting.drawRectDefaultHeight;
+
+      this.drawingRect = this.editor.sceneGraph.addRect({
+        x: cx - width / 2,
+        y: cy - height / 2,
+        width,
+        height,
+        fill: this.editor.setting.fill,
+      });
+
+      this.editor.selectedElements.setItems([this.drawingRect]);
+      this.editor.sceneGraph.render();
     }
 
     this.editor.commandManger.execCmd("AddRect", this.drawingRect);
-    this.drawingRect = null;
   }
 }
