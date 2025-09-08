@@ -58,6 +58,11 @@ export class Graph {
   }
 }
 
+/**
+ * 获取填充颜色
+ * @param obj 图形对象
+ * @returns 填充颜色
+ */
 export const getFill = (obj: Pick<IGraph, "fill">) => {
   return obj.fill || "";
 };
