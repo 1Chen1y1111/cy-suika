@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: "/cy-suika/",
   // 服务端渲染
   server: {
     // 端口号

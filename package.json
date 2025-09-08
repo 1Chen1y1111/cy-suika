@@ -6,7 +6,8 @@
   "scripts": {
     "init": "pnpm install && pnpm run build",
     "dev": "pnpm --filter @suika/suika dev",
-    "build": "pnpm --filter @suika/suika build"
+    "build": "pnpm --filter @suika/suika build",
+    "preview": "pnpm --filter @suika/suika preview"
   },
   "keywords": [],
   "author": "1Chen1y1111",
