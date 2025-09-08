@@ -7,7 +7,6 @@ import {
   isPointInCircle,
   isPointInRect,
   isRectContain,
-  isRectIntersect,
 } from "../utils/graphics";
 import { Editor } from "../editor/editor";
 import { transformRotate } from "../utils/transform";

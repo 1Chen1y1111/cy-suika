@@ -168,9 +168,10 @@ export function calRadian(cx: number, cy: number, x: number, y: number) {
   // 向量模长
   const d =
     Math.sqrt(a[0] * a[0] + a[1] * a[1]) * Math.sqrt(b[0] * b[0] + b[1] * b[1]);
-  // 夹角
+  // 反余弦值与夹角
   let radian = Math.acos(dotProduct / d);
 
+  // 如果 x 小于 cx，说明在 x 轴的左侧，则夹角为 2π - 反余弦值
   if (x < cx) {
     radian = Math.PI * 2 - radian;
   }

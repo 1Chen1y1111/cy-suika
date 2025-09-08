@@ -15,7 +15,7 @@ export class ZoomManager {
   setZoom(zoom: number) {
     const prevZoom = this.zoom;
     this.zoom = zoom;
-    Promise.resolve(() => {
+    Promise.resolve().then(() => {
       this.eventEmitter.emit("zoomChange", zoom, prevZoom);
     });
   }

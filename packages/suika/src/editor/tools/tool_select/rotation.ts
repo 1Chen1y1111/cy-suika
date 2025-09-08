@@ -51,6 +51,7 @@ export class SelectRotationTool implements IBaseTool {
 
   private rotateSelectedElements() {
     const lastPointer = this.lastPointer;
+    console.log("🚀 ~ 111:", lastPointer)
     if (!lastPointer) return;
 
     // 计算旋转角度
@@ -65,8 +66,8 @@ export class SelectRotationTool implements IBaseTool {
       const cy = y + height / 2;
 
       // 计算向量夹角
-      // https://blog.fstars.wang/posts/calc-vector-angle/
       let rotation = calRadian(cx, cy, lastPointer.x, lastPointer.y);
+      console.log("🚀 ~ SelectRotationTool ~ rotateSelectedElements ~ rotation:", rotation)
 
       if (this.editor.isShiftPressing) {
         const lockRotation = this.editor.setting.lockRotation;

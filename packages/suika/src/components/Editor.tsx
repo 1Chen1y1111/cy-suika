@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FC } from "react";
 import { Editor as GraphEditor } from "../editor/editor";
 import { EditorContext } from "../context";
-import { ToolBar } from "./ToolBar";
+import ToolBar from "./ToolBar";
+import ZoomActions from "./ZoomActions";
 
 const Editor: FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -29,6 +30,7 @@ const Editor: FC = () => {
     <div>
       <EditorContext.Provider value={editor}>
         <ToolBar />
+        <ZoomActions />
         <canvas ref={ref} />
       </EditorContext.Provider>
     </div>

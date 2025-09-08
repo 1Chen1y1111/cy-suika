@@ -1,9 +1,9 @@
 import classNames from "classnames";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, type FC } from "react";
 import { EditorContext } from "../context";
 import "./Toolbar.scss";
 
-export function ToolBar() {
+const ToolBar: FC = () => {
   const editor = useContext(EditorContext);
   const [tool, setTool] = useState("drawRect");
 
@@ -45,4 +45,6 @@ export function ToolBar() {
       </button>
     </div>
   );
-}
+};
+
+export default ToolBar;
