@@ -138,6 +138,8 @@ export class Editor {
   destroy() {
     this.toolManager.unbindEvent();
     hotkeys.unbind();
+    this.unbindScrollEventToZoom();
+    this.toolManager.destroy();
   }
 
   /**

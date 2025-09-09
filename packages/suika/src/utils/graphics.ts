@@ -36,6 +36,20 @@ export function getRectByTwoCoord(point1: IPoint, point2: IPoint): IRect {
 }
 
 /**
+ * 标准化矩形
+ * @param rect 矩形
+ * @returns 标准化后的矩形
+ * @example
+ * normalizeRect({ x: 0, y: 0, width: 100, height: 100 }) // { x: 0, y: 0, width: 100, height: 100 }
+ * normalizeRect({ x: 100, y: 100, width: -100, height: -100 }) // { x: 0, y: 0, width: 100, height: 100 }
+ */
+export const normalizeRect = ({ x, y, width, height }: IRect): IRect => {
+  const x2 = x + width;
+  const y2 = y + height;
+  return getRectByTwoCoord({ x, y }, { x: x2, y: y2 });
+};
+
+/**
  * 求多个矩形组成的包围盒
  * @param rects 矩形数组
  * @returns 包围盒

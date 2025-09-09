@@ -1,4 +1,5 @@
 import type { IBox } from "../types";
+import EventEmitter from "../utils/event_emitter";
 import type { Editor } from "./editor";
 
 /**
@@ -7,6 +8,7 @@ import type { Editor } from "./editor";
 export class ViewportManager {
   private scrollX = 0;
   private scrollY = 0;
+  private eventEmitter = new EventEmitter();
 
   constructor(private editor: Editor) {}
 
@@ -20,6 +22,9 @@ export class ViewportManager {
   }
 
   setViewport({ x, y, width, height }: Partial<IBox>) {
+    const prevX = this.scrollX;
+    const prevY = this.scrollY;
+
     if (x !== undefined) {
       this.scrollX = x;
     }
@@ -32,6 +37,10 @@ export class ViewportManager {
     if (height !== undefined) {
       this.editor.canvasElement.height = height;
     }
+
+    if (prevX !== this.scrollX || prevY !== this.scrollY) {
+      this.eventEmitter.emit("xOrYChange", x, y);
+    }
   }
 
   /**
@@ -42,5 +51,14 @@ export class ViewportManager {
   translate(dx: number, dy: number) {
     this.scrollX += dx;
     this.scrollY += dy;
+    this.eventEmitter.emit("xOrYChange", this.scrollX, this.scrollY);
+  }
+
+  on(eventName: "xOrYChange", handler: (x: number, y: number) => void) {
+    this.eventEmitter.on(eventName, handler);
+  }
+
+  off(eventName: "xOrYChange", handler: (x: number, y: number) => void) {
+    this.eventEmitter.off(eventName, handler);
   }
 }

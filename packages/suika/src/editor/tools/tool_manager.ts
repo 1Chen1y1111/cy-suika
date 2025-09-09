@@ -104,4 +104,8 @@ export class ToolManager {
   off(eventName: "change", listener: (toolName: string) => void) {
     this.eventEmitter.off(eventName, listener);
   }
+
+  destroy() {
+    this.currentTool?.inactive();
+  }
 }

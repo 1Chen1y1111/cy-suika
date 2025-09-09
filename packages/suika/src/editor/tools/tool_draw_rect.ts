@@ -2,44 +2,114 @@
  * 绘制矩形工具
  */
 
+import hotkeys from "hotkeys-js";
 import type { Rect } from "../../scene/rect";
 import type { IPoint } from "../../types";
-import { getRectByTwoCoord } from "../../utils/graphics";
+import { noop } from "../../utils/common";
+import { getRectByTwoCoord, normalizeRect } from "../../utils/graphics";
 import type { Editor } from "../editor";
 import type { ITool } from "./type";
 
 export class DrawRectTool implements ITool {
   static type = "drawRect";
   type = "drawRect";
-  lastPointer: IPoint = { x: -1, y: -1 };
+  startPointer: IPoint = { x: -1, y: -1 };
+  lastDragPointer!: IPoint;
+  lastDragPointerInViewport!: IPoint;
   drawingRect: Rect | null = null;
+
+  isDragging = false;
+  unbindEvent: () => void = noop;
+
+  updateRectWhenViewportTranslate = () => {
+    if (this.isDragging) {
+      this.lastDragPointer = this.editor.viewportCoordsToScene(
+        this.lastDragPointerInViewport.x,
+        this.lastDragPointerInViewport.y
+      );
+
+      this.updateRect();
+    }
+  };
 
   constructor(private editor: Editor) {}
 
   active() {
     this.editor.canvasElement.style.cursor = "crosshair";
+
+    const handler = () => {
+      if (this.isDragging && hotkeys.shift) {
+        this.updateRect();
+      }
+    };
+
+    hotkeys("*", { keydown: true, keyup: true }, handler);
+
+    this.unbindEvent = () => {
+      hotkeys.unbind("*", handler);
+    };
+
+    this.editor.viewportManager.on(
+      "xOrYChange",
+      this.updateRectWhenViewportTranslate
+    );
   }
 
   inactive() {
     this.editor.canvasElement.style.cursor = "";
+    this.unbindEvent();
+    this.editor.viewportManager.off(
+      "xOrYChange",
+      this.updateRectWhenViewportTranslate
+    );
   }
 
   start(e: PointerEvent) {
-    this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+    this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     this.drawingRect = null;
+    this.isDragging = false;
   }
 
   drag(e: PointerEvent) {
-    // 当前鼠标位置
-    const pointer: IPoint = this.editor.viewportCoordsToScene(
+    this.isDragging = true;
+    this.lastDragPointerInViewport = {
+      x: e.clientX,
+      y: e.clientY,
+    };
+
+    this.lastDragPointer = this.editor.viewportCoordsToScene(
       e.clientX,
       e.clientY
     );
 
-    const sceneGraph = this.editor.sceneGraph;
-    const lastPointer = this.lastPointer;
+    this.updateRect();
+  }
 
-    const rect = getRectByTwoCoord(lastPointer, pointer);
+  updateRect() {
+    const { x, y } = this.lastDragPointer;
+    const sceneGraph = this.editor.sceneGraph;
+    const { x: startX, y: startY } = this.startPointer;
+
+    const width = x - startX;
+    const height = y - startY;
+
+    let rect = {
+      x: startX,
+      y: startY,
+      width,
+      height,
+    };
+
+    // 按住 shift 绘制正方形
+    if (this.editor.isShiftPressing) {
+      if (Math.abs(width) > Math.abs(height)) {
+        rect.height = Math.sign(height) * Math.abs(width);
+      } else {
+        rect.width = Math.sign(width) * Math.abs(height);
+      }
+    }
+
+    rect = normalizeRect(rect);
 
     // 更新或创建矩形
     if (this.drawingRect) {
@@ -60,6 +130,8 @@ export class DrawRectTool implements ITool {
   }
 
   end(e: PointerEvent) {
+    this.isDragging = false;
+
     const endPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     if (this.drawingRect === null) {
       const { x: cx, y: cy } = endPointer;
