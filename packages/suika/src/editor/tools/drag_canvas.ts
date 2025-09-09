@@ -22,6 +22,7 @@ export class DragCanvasTool implements ITool {
   }
 
   start(e: PointerEvent) {
+    this.editor.canvasElement.style.cursor = "grabbing";
     this.startPointer = {
       x: e.clientX,
       y: e.clientY,
@@ -30,7 +31,6 @@ export class DragCanvasTool implements ITool {
   }
 
   drag(e: PointerEvent) {
-    this.editor.canvasElement.style.cursor = "grabbing";
     const pointer: IPoint = {
       x: e.clientX,
       y: e.clientY,
