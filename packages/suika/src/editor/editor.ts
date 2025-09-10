@@ -1,4 +1,3 @@
-import hotkeys from "hotkeys-js";
 import { Setting } from "./setting";
 import SelectedElements from "./selected_elements";
 import { ToolManager } from "./tools/tool_manager";
@@ -11,6 +10,7 @@ import {
   sceneCoordsToViewportUtil,
   viewportCoordsToSceneUtil,
 } from "../utils/common";
+import HotkeysManager from "./hotkeys_manager";
 
 interface IEditorOptions {
   canvasElement: HTMLCanvasElement;
@@ -28,20 +28,17 @@ export class Editor {
   commandManger: CommandManager;
   zoomManager: ZoomManager;
 
+  hotkeysManager: HotkeysManager;
+
   selectedElements: SelectedElements;
-
-  isShiftPressing = false;
-  isCtrlPressing = false;
-  isCommandPressing = false;
-
-  unbindScrollEventToZoom: () => void = noop;
 
   constructor(options: IEditorOptions) {
     this.canvasElement = options.canvasElement;
-
     this.ctx = this.canvasElement.getContext("2d") as CanvasRenderingContext2D;
-
     this.sceneGraph = new SceneGraph(this);
+
+    this.hotkeysManager = new HotkeysManager(this);
+    this.hotkeysManager.bindHotkeys();
 
     this.setting = new Setting();
 
@@ -59,87 +56,19 @@ export class Editor {
       width: document.body.clientWidth,
       height: document.body.clientHeight,
     });
-
-    this.bindHotkeys();
-    this.bindWheelEventToZoom();
-  }
-
-  private bindHotkeys() {
-    hotkeys("ctrl+z, command+z", { keydown: true }, () => {
-      this.commandManger.undo();
-    });
-
-    hotkeys("ctrl+shift+z, command+shift+z", { keydown: true }, () => {
-      this.commandManger.redo();
-    });
-
-    hotkeys("*", { keydown: true, keyup: true }, (event) => {
-      if (hotkeys.shift) {
-        if (event.type === "keydown") {
-          this.isShiftPressing = true;
-        }
-      }
-
-      if (hotkeys.ctrl) {
-        if (event.type === "keydown") {
-          this.isCtrlPressing = true;
-        }
-      }
-
-      if (hotkeys.command) {
-        if (event.type === "keydown") {
-          this.isCommandPressing = true;
-        }
-      }
-
-      if (event.type === "keyup") {
-        this.isShiftPressing = false;
-        this.isCtrlPressing = false;
-        this.isCommandPressing = false;
-      }
-    });
-  }
-
-  private bindWheelEventToZoom() {
-    const handler = (event: WheelEvent) => {
-      event.preventDefault();
-
-      if (this.isCtrlPressing || this.isCommandPressing) {
-        const cx = event.clientX;
-        const cy = event.clientY;
-
-        // 放大
-        if (event.deltaY > 0) {
-          this.zoomManager.zoomOut(cx, cy);
-          this.sceneGraph.render();
-        }
-        // 缩小
-        else if (event.deltaY < 0) {
-          this.zoomManager.zoomIn(cx, cy);
-          this.sceneGraph.render();
-        }
-      } else {
-        const zoom = this.zoomManager.getZoom();
-        this.viewportManager.translate(
-          event.deltaX / zoom,
-          event.deltaY / zoom
-        );
-        this.sceneGraph.render();
-      }
-    };
-
-    this.canvasElement.addEventListener("wheel", handler);
-
-    this.unbindScrollEventToZoom = () => {
-      this.canvasElement.removeEventListener("wheel", handler);
-    };
   }
 
   destroy() {
+    this.hotkeysManager.destroy();
     this.toolManager.unbindEvent();
-    hotkeys.unbind();
-    this.unbindScrollEventToZoom();
     this.toolManager.destroy();
+  }
+
+  setCursor(cursor: string) {
+    this.canvasElement.style.cursor = cursor;
+  }
+  getCursor() {
+    return this.canvasElement.style.cursor;
   }
 
   /**

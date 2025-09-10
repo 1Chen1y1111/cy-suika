@@ -6,7 +6,7 @@ import hotkeys from "hotkeys-js";
 import type { Rect } from "../../scene/rect";
 import type { IPoint } from "../../types";
 import { noop } from "../../utils/common";
-import { getRectByTwoCoord, normalizeRect } from "../../utils/graphics";
+import { normalizeRect } from "../../utils/graphics";
 import type { Editor } from "../editor";
 import type { ITool } from "./type";
 
@@ -21,7 +21,14 @@ export class DrawRectTool implements ITool {
   isDragging = false;
   unbindEvent: () => void = noop;
 
+  /**
+   * 视口移动时更新矩形
+   */
   updateRectWhenViewportTranslate = () => {
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
     if (this.isDragging) {
       this.lastDragPointer = this.editor.viewportCoordsToScene(
         this.lastDragPointerInViewport.x,
@@ -65,12 +72,20 @@ export class DrawRectTool implements ITool {
   }
 
   start(e: PointerEvent) {
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
     this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     this.drawingRect = null;
     this.isDragging = false;
   }
 
   drag(e: PointerEvent) {
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
     this.isDragging = true;
     this.lastDragPointerInViewport = {
       x: e.clientX,
@@ -101,7 +116,7 @@ export class DrawRectTool implements ITool {
     };
 
     // 按住 shift 绘制正方形
-    if (this.editor.isShiftPressing) {
+    if (this.editor.hotkeysManager.isShiftPressing) {
       if (Math.abs(width) > Math.abs(height)) {
         rect.height = Math.sign(height) * Math.abs(width);
       } else {
@@ -130,6 +145,10 @@ export class DrawRectTool implements ITool {
   }
 
   end(e: PointerEvent) {
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
     this.isDragging = false;
 
     const endPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);

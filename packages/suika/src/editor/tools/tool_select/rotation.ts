@@ -51,7 +51,6 @@ export class SelectRotationTool implements IBaseTool {
 
   private rotateSelectedElements() {
     const lastPointer = this.lastPointer;
-    console.log("🚀 ~ 111:", lastPointer)
     if (!lastPointer) return;
 
     // 计算旋转角度
@@ -67,9 +66,8 @@ export class SelectRotationTool implements IBaseTool {
 
       // 计算向量夹角
       let rotation = calRadian(cx, cy, lastPointer.x, lastPointer.y);
-      console.log("🚀 ~ SelectRotationTool ~ rotateSelectedElements ~ rotation:", rotation)
 
-      if (this.editor.isShiftPressing) {
+      if (this.editor.hotkeysManager.isShiftPressing) {
         const lockRotation = this.editor.setting.lockRotation;
         rotation = getClosestVal(rotation, lockRotation);
       }
