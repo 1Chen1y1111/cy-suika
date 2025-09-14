@@ -6,7 +6,6 @@ import { SceneGraph } from "../scene/scene-graph";
 import { ZoomManager } from "./zoom_manager";
 import { ViewportManager } from "./viewport_manager";
 import {
-  noop,
   sceneCoordsToViewportUtil,
   viewportCoordsToSceneUtil,
 } from "../utils/common";
@@ -18,6 +17,7 @@ interface IEditorOptions {
 
 export class Editor {
   canvasElement: HTMLCanvasElement;
+
   ctx: CanvasRenderingContext2D;
   sceneGraph: SceneGraph;
 
@@ -27,13 +27,13 @@ export class Editor {
   toolManager: ToolManager;
   commandManger: CommandManager;
   zoomManager: ZoomManager;
-
   hotkeysManager: HotkeysManager;
 
   selectedElements: SelectedElements;
 
   constructor(options: IEditorOptions) {
     this.canvasElement = options.canvasElement;
+
     this.ctx = this.canvasElement.getContext("2d") as CanvasRenderingContext2D;
     this.sceneGraph = new SceneGraph(this);
 
