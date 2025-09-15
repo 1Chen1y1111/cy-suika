@@ -39,7 +39,7 @@ export class SelectRotationTool implements IBaseTool {
     this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     this.lastPointer = null;
 
-    const selectedElements = this.editor.selectedElements.value;
+    const selectedElements = this.editor.selectedElements.getItems();
     this.prevRotation = selectedElements.map((el) => el.rotation || 0);
   }
 
@@ -54,7 +54,7 @@ export class SelectRotationTool implements IBaseTool {
     if (!lastPointer) return;
 
     // 计算旋转角度
-    const selectedElements = this.editor.selectedElements.value;
+    const selectedElements = this.editor.selectedElements.getItems();
     // TODO: 多个元素旋转比较复杂，晚点再实现，单个元素旋转
     if (selectedElements.length === 1) {
       const element = selectedElements[0];
@@ -84,7 +84,7 @@ export class SelectRotationTool implements IBaseTool {
   }
 
   end() {
-    const selectedElements = this.editor.selectedElements.value;
+    const selectedElements = this.editor.selectedElements.getItems();
     const finalRotation = selectedElements.map((el) => el.rotation || 0);
 
     if (

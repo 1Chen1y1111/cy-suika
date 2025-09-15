@@ -2,10 +2,14 @@ import type { Rect } from "../scene/rect";
 import { getRectCenterPoint } from "../utils/graphics";
 
 export default class SelectedElements {
-  value: Rect[] = [];
+  private value: Rect[] = [];
 
   setItems(items: Rect[]) {
     this.value = items;
+  }
+
+  getItems() {
+    return [...this.value];
   }
 
   clear() {
