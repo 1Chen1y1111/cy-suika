@@ -78,8 +78,12 @@ export class SelectTool implements ITool {
         this.editor.sceneGraph.render();
         this.currStrategy = this.strategyMove;
       } else {
-        // 点击到空白区域
-        this.currStrategy = this.strategyDrawSelectionBox;
+        // 点击到空白区域，但是按住了 shift 键，就进入连选元素，并移动分支
+        if (!this.editor.selectedElements.isEmpty() && isShiftPressing) {
+          this.currStrategy = this.strategyMove;
+        } else {
+          this.currStrategy = this.strategyDrawSelectionBox;
+        }
       }
     }
 
