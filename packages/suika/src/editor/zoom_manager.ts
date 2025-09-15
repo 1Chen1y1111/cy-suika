@@ -20,6 +20,12 @@ export class ZoomManager {
     });
   }
 
+  setZoomAndAdjustScroll(zoom: number) {
+    const preZoom = this.zoom;
+    this.setZoom(zoom);
+    this.adjustScroll(undefined, undefined, preZoom);
+  }
+
   zoomIn(): void;
   zoomIn(cx: number, cy: number): void;
   zoomIn(cx?: number, cy?: number) {

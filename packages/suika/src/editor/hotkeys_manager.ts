@@ -6,6 +6,7 @@ import hotkeys from "hotkeys-js";
 import { noop } from "../utils/common";
 import type { Editor } from "./editor";
 import type { IBox, IPoint } from "../types";
+import EventEmitter from "../utils/event_emitter";
 
 class HotkeysManager {
   isShiftPressing = false;
@@ -21,6 +22,8 @@ class HotkeysManager {
   private unbindScrollEventToZoom: () => void = noop;
   private unbindDragCanvasEvent: () => void = noop;
 
+  private eventEmitter = new EventEmitter();
+
   constructor(private editor: Editor) {}
 
   bindHotkeys() {
@@ -33,8 +36,15 @@ class HotkeysManager {
   private bindModifiersRecordEvent() {
     hotkeys("*", { keydown: true, keyup: true }, (event) => {
       if (hotkeys.shift) {
+        const prev = this.isShiftPressing;
         if (event.type === "keydown") {
           this.isShiftPressing = true;
+        }
+
+        if (prev !== this.isShiftPressing) {
+          this.eventEmitter.emit("shiftToggle", {
+            type: this.isShiftPressing ? "down" : "up",
+          });
         }
       }
 
@@ -76,6 +86,16 @@ class HotkeysManager {
         }
       }
     });
+  }
+
+  /**
+   * shiftToggle 键会在切换时触发，按住 shift 不放，只会触发一次
+   */
+  on(eventName: "shiftToggle", handler: (type: "down" | "up") => void) {
+    this.eventEmitter.on(eventName, handler);
+  }
+  off(eventName: "shiftToggle", handler: (type: "down" | "up") => void) {
+    this.eventEmitter.off(eventName, handler);
   }
 
   /**
