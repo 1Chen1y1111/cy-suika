@@ -131,6 +131,7 @@ export class SceneGraph {
 
     // 4. 绘制选区（使用选区工具时用到）
     if (this.selection) {
+      ctx.save();
       ctx.strokeStyle = this.editor.setting.selectionStroke;
       ctx.fillStyle = this.editor.setting.selectionFill;
 
@@ -150,11 +151,13 @@ export class SceneGraph {
         widthInViewport,
         heightInViewport,
       );
+      ctx.restore();
     }
 
     // 5. 绘制 “旋转” 控制点
     const handle = (this.handle = this.getTransformHandle());
     if (handle) {
+      ctx.save();
       ctx.strokeStyle = setting.handleRotationStroke;
       ctx.fillStyle = setting.handleRotationFill;
       ctx.lineWidth = setting.handleRotationStrokeWidth;
@@ -162,7 +165,12 @@ export class SceneGraph {
       const { x: xInViewport, y: yInViewport } =
         this.editor.sceneCoordsToViewport(handle.rotation.x, handle.rotation.y);
       drawCircle(ctx, xInViewport, yInViewport, setting.handleRotationRadius);
+      ctx.restore();
     }
+
+    // 6. 绘制 标尺
+    this.editor.ruler.draw();
+
     ctx.restore();
   }
 
@@ -204,6 +212,8 @@ export class SceneGraph {
     // 2. 高亮选中盒
     const zoom = this.editor.zoomManager.getZoom();
     const ctx = this.editor.ctx;
+
+    ctx.save();
 
     // 高亮元素轮廓
     for (let i = 0, len = bBoxes.length; i < len; i++) {
@@ -249,6 +259,8 @@ export class SceneGraph {
         composedBBox.height * zoom,
       );
     }
+
+    ctx.restore();
   }
 
   /**
