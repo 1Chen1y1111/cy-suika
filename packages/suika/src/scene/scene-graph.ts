@@ -10,7 +10,7 @@ import {
 } from "../utils/graphics";
 import { Editor } from "../editor/editor";
 import { transformRotate } from "../utils/transform";
-import { Rect, type RectGraph } from "./rect";
+import { Rect } from "./rect";
 import { getFill, Graph } from "./graph";
 import { Ellipse } from "./ellipse";
 
@@ -330,7 +330,7 @@ export class SceneGraph {
     }
 
     const elements = this.children;
-    const containedElements: Rect[] = [];
+    const containedElements: Graph[] = [];
     for (let i = 0, len = elements.length; i < len; i++) {
       if (isRectContain(selection, elements[i].getBBox())) {
         containedElements.push(elements[i]);

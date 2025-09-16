@@ -1,3 +1,4 @@
+import type { Graph } from "../../../scene/graph";
 import type { Rect } from "../../../scene/rect";
 import type { IPoint } from "../../../types";
 import type { Editor } from "../../editor";
@@ -15,43 +16,54 @@ export class SelectTool implements ITool {
   drawingRect: Rect | null = null;
 
   // 当前策略
-  currStrategy: IBaseTool | null;
+  currStrategy: IBaseTool | null = null;
 
   // 策略
   strategyMove: SelectMoveTool;
   strategyDrawSelectionBox: DrawSelectionBox;
   strategySelectRotation: SelectRotationTool;
 
+  // 鼠标按下时选中的元素，在鼠标释放时可能会用到。shift 取消一个元素时需要使用
+  topHitElementWhenStart: Graph | null = null;
+  isDragHappened = false; // 发生过拖拽
+
   constructor(private editor: Editor) {
     this.strategyMove = new SelectMoveTool(editor);
     this.strategyDrawSelectionBox = new DrawSelectionBox(editor);
     this.strategySelectRotation = new SelectRotationTool(editor);
-    this.currStrategy = this.strategyMove;
   }
 
   active() {
-    this.editor.canvasElement.style.cursor = "";
+    this.editor.setCursor("");
     console.log("select 工具挂载");
   }
 
   inactive() {
-    this.editor.canvasElement.style.cursor = "";
+    this.editor.setCursor("");
     this.editor.selectedElements.clear();
     this.editor.sceneGraph.render();
   }
 
   start(e: PointerEvent) {
+    this.currStrategy = null;
+    this.topHitElementWhenStart = null;
+    this.isDragHappened = false;
+
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
     // 有几种情况
     // 1. 直接选中一个元素
     // 2. 没选中，拖拽，产生选区
     // 3. 选中缩放或旋转控制点
     // 4. 选中 选中框 内部
+    // 5.按住 shift 键，可进行连选
 
     const sceneGraph = this.editor.sceneGraph;
+    const selectedElements = this.editor.selectedElements;
     const isShiftPressing = this.editor.hotkeysManager.isShiftPressing;
 
     this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
-    this.currStrategy = null;
 
     // 0. 点中 handle（旋转点）
     if (sceneGraph.isInRotationHandle(this.startPointer)) {
@@ -70,43 +82,68 @@ export class SelectTool implements ITool {
       if (topHidElement) {
         // 按住 shift 键的选中，添加或移除一个元素
         if (isShiftPressing) {
-          this.editor.selectedElements.toggleElement(topHidElement);
+          // 延迟到鼠标释放时才将元素从选中元素中移出
+          if (selectedElements.getItems().includes(topHidElement)) {
+            this.topHitElementWhenStart = topHidElement;
+          } else {
+            selectedElements.toggleElement([topHidElement]);
+          }
         } else {
-          this.editor.selectedElements.setItems([topHidElement]);
+          selectedElements.setItems([topHidElement]);
         }
 
-        this.editor.sceneGraph.render();
+        sceneGraph.render();
         this.currStrategy = this.strategyMove;
       } else {
-        // 点击到空白区域，但是按住了 shift 键，就进入连选元素，并移动分支
-        if (!this.editor.selectedElements.isEmpty() && isShiftPressing) {
-          this.currStrategy = this.strategyMove;
-        } else {
-          this.currStrategy = this.strategyDrawSelectionBox;
-        }
+        // 点击到空白区域
+        this.currStrategy = this.strategyDrawSelectionBox;
       }
     }
 
-    if (!this.currStrategy) {
+    if (this.currStrategy) {
+      this.currStrategy.active();
+      this.currStrategy.start(e);
+    } else {
       throw new Error("没有根据判断选择策略，代码有问题");
     }
-
-    this.currStrategy.active();
-    this.currStrategy.start(e);
   }
 
   drag(e: PointerEvent) {
-    if (!this.currStrategy) {
+    this.isDragHappened = true;
+
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
+    if (this.currStrategy) {
+      this.currStrategy.drag(e);
+    } else {
       throw new Error("没有根据判断选择策略，代码有问题");
     }
-    this.currStrategy.drag(e);
   }
 
   end(e: PointerEvent) {
-    if (!this.currStrategy) {
+    const currStrategy = this.currStrategy;
+    this.currStrategy = null;
+
+    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+      return;
+    }
+
+    // 如果鼠标按下时选中的元素，在鼠标释放时需要移出选中元素
+    if (this.topHitElementWhenStart && !this.isDragHappened) {
+      this.editor.selectedElements.toggleElement([this.topHitElementWhenStart]);
+      this.editor.sceneGraph.render();
+    }
+
+    this.topHitElementWhenStart = null;
+    this.isDragHappened = false;
+
+    if (currStrategy) {
+      currStrategy.end(e);
+      currStrategy.inactive();
+    } else {
       throw new Error("没有根据判断选择策略，代码有问题");
     }
-    this.currStrategy.end(e);
-    this.currStrategy.inactive();
   }
 }
