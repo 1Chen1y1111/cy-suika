@@ -56,7 +56,7 @@ export const getClosestVal = (value: number, segment: number) => {
  * ceil(10.5, 2) // 10.5
  * ceil(10.5, 3) // 10.5
  */
-export const ceil = (n: number, digit = 1) => {
+export const ceil = (n: number, digit = 2) => {
   return Number(n.toFixed(digit));
 };
 

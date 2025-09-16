@@ -19,6 +19,14 @@ const ToolBar: FC = () => {
   return (
     <div className="suika-tool-bar">
       <button
+        className={classNames({ active: tool === "select" })}
+        onClick={() => {
+          editor?.toolManager.setTool("select");
+        }}
+      >
+        选择
+      </button>
+      <button
         className={classNames({
           active: tool === "drawRect",
         })}
@@ -27,14 +35,6 @@ const ToolBar: FC = () => {
         }}
       >
         矩形
-      </button>
-      <button
-        className={classNames({ active: tool === "select" })}
-        onClick={() => {
-          editor?.toolManager.setTool("select");
-        }}
-      >
-        选择
       </button>
       <button
         className={classNames({ active: tool === "dragCanvas" })}
