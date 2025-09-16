@@ -1,0 +1,1 @@
+body{margin:0;width:100%;height:100vh;overflow:hidden}.suika .suika-tool-bar{position:fixed;left:24px;top:24px}.suika .suika-tool-bar button{margin-right:4px;color:#555}.suika .suika-tool-bar button.active{color:#000;font-weight:700}.suika .zoom-actions{position:fixed;left:10px;bottom:10px;display:flex}.suika .zoom-actions .value{width:80px;text-align:center;cursor:pointer}
