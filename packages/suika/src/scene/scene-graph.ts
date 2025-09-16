@@ -11,14 +11,16 @@ import {
 import { Editor } from "../editor/editor";
 import { transformRotate } from "../utils/transform";
 import { Rect, type RectGraph } from "./rect";
-import { getFill } from "./graph";
+import { getFill, Graph } from "./graph";
+import { Ellipse } from "./ellipse";
+
+const DOUBLE_PI = Math.PI * 2;
 
 /**
- * 场景图
+ * 图形树
  */
 export class SceneGraph {
-  // private map = new Map<string, any>();
-  children: any[] = [];
+  children: Graph[] = [];
 
   selection: {
     x: number;
@@ -32,26 +34,25 @@ export class SceneGraph {
 
   constructor(private editor: Editor) {}
 
-  // 添加矩形
-  addRect(rect: RectGraph): Rect {
-    const rectShape = new Rect(rect);
-    this.children.push(rectShape);
-    return rectShape;
+  appendChild(element: Graph, idx?: number) {
+    if (idx === undefined) {
+      this.children.push(element);
+    } else {
+      this.children.splice(idx, 0, element);
+    }
   }
 
-  appendChild(element: Rect, idx: number) {
-    this.children.splice(idx, 0, element);
-  }
-
-  removeChild(element: Rect) {
-    const idx = this.children.indexOf(element as any);
+  removeChild(element: Graph) {
+    const idx = this.children.indexOf(element);
     if (idx !== -1) {
       this.children.splice(idx, 1);
     }
+    return idx;
   }
 
   // 全局重渲染
   render() {
+    // 获取视口区域
     const {
       viewportManager,
       canvasElement: canvas,
@@ -61,9 +62,9 @@ export class SceneGraph {
     const viewport = viewportManager.getViewport();
     const zoom = this.editor.zoomManager.getZoom();
 
-    const visibleElements: any[] = [];
+    const visibleElements: Graph[] = [];
 
-    // 1. 找出视口下所有元素,暂时都认为是矩形
+    // 1. 找出视口下所有元素
     for (let i = 0, len = this.children.length; i < len; i++) {
       const shape = this.children[i];
       // FIXME: 还没修复 viewport 不对的情况，因为引入 zoom 因素
@@ -83,8 +84,8 @@ export class SceneGraph {
 
     for (let i = 0, len = visibleElements.length; i < len; i++) {
       const element = visibleElements[i];
+      ctx.fillStyle = getFill(element);
       if (element instanceof Rect) {
-        ctx.fillStyle = getFill(element);
         if (element.rotation) {
           const cx = element.x + element.width / 2;
           const cy = element.y + element.height / 2;
@@ -95,6 +96,22 @@ export class SceneGraph {
         if (element.rotation) {
           ctx.restore();
         }
+      } else if (element instanceof Ellipse) {
+        const cx = element.x + element.width / 2;
+        const cy = element.y + element.height / 2;
+
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          cy,
+          element.width / 2,
+          element.height / 2,
+          element.rotation || 0,
+          0,
+          DOUBLE_PI
+        );
+        ctx.fill();
+        ctx.closePath();
       }
     }
 

@@ -1,77 +1,10 @@
-import type { IBox, IRect } from "../types";
-import { genId } from "../utils/common";
-import { getAbsoluteCoords } from "../utils/graphics";
-import { transformRotate } from "../utils/transform";
+import type { IRect } from "../types";
 import { Graph, type IGraph } from "./graph";
 
 export interface RectGraph extends IGraph, IRect {}
 
 export class Rect extends Graph {
-  id: number;
-
-  width: number;
-  height: number;
-
-  fill: string;
-
   constructor(options: RectGraph) {
     super(options);
-
-    const { width, height, fill } = options;
-    this.id = genId();
-    this.width = width;
-    this.height = height;
-
-    this.fill = fill || "";
-
-    // TODO: 计算包围盒缓存起来
-  }
-
-  /**
-   * 计算包围盒（不考虑 strokeWidth）
-   * 考虑旋转
-   */
-  getBBox(): IBox {
-    const [x, y, x2, y2, cx, cy] = getAbsoluteCoords(this);
-    const rotation = this.rotation;
-
-    if (!rotation) {
-      return this.getBBoxWithoutRotation();
-    }
-
-    const [tlX, tlY] = transformRotate(x, y, rotation, cx, cy); // 左上
-    const [trX, trY] = transformRotate(x2, y, rotation, cx, cy); // 右上
-    const [brX, brY] = transformRotate(x2, y2, rotation, cx, cy); // 右下
-    const [blX, blY] = transformRotate(x, y2, rotation, cx, cy); // 右下
-
-    const minX = Math.min(tlX, trX, brX, blX);
-    const minY = Math.min(tlY, trY, brY, blY);
-    const maxX = Math.max(tlX, trX, brX, blX);
-    const maxY = Math.max(tlY, trY, brY, blY);
-
-    return {
-      x: minX,
-      y: minY,
-      width: maxX - minX,
-      height: maxY - minY,
-    };
-  }
-
-  /**
-   * 不考虑旋转的包围盒
-   */
-  getBBoxWithoutRotation() {
-    return {
-      x: this.x,
-      y: this.y,
-      width: this.width,
-      height: this.height,
-    };
-  }
-
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = this.fill;
-    // ctx.strokeStyle = this._stroke;
-    ctx.fillRect(this.x, this.y, this.width, this.height);
   }
 }

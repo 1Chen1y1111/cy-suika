@@ -1,9 +1,9 @@
 import type { Editor } from "../editor";
-import { AddRectCommand } from "./draw_rect";
+import { AddShapeCommand } from "./draw_shape";
 import { MoveElementsCommand } from "./move_elements";
 import type { ICommand } from "./type";
 
-type ICmdName = "AddRect";
+type ICmdName = "AddShape";
 
 export class CommandManager {
   redoStack: ICommand[] = [];
@@ -15,7 +15,7 @@ export class CommandManager {
 
   constructor(private editor: Editor) {
     this.map = {
-      [AddRectCommand.type]: AddRectCommand,
+      [AddShapeCommand.type]: AddShapeCommand,
       [MoveElementsCommand.type]: MoveElementsCommand,
     };
   }
