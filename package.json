@@ -19,6 +19,11 @@
   "keywords": [],
   "author": "1Chen1y1111",
   "license": "ISC",
+  "config": {
+    "commitizen": {
+      "path": "node_modules/cz-git"
+    }
+  },
   "packageManager": "pnpm@10.13.1",
   "workspaces": [
     "packages/*"
