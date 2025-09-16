@@ -1,0 +1,19 @@
+{
+  "*.{md,json}": ["prettier --cache --ignore-unknown --write"],
+  "*.{js,jsx}": [
+    "prettier --cache --ignore-unknown --write",
+    "eslint --cache --fix"
+  ],
+  "*.{ts,tsx}": [
+    "prettier --cache --parser=typescript --ignore-unknown --write",
+    "eslint --cache --fix"
+  ],
+  "{!(package)*.json,*.code-snippets,.!({browserslist,npm,nvm})*rc}": [
+    "prettier --cache --write --parser json"
+  ],
+  "package.json": ["prettier --cache --write"],
+  "*.{css,scss,html}": [
+    "prettier --cache --ignore-unknown --write",
+    "stylelint --fix --allow-empty-input"
+  ]
+}

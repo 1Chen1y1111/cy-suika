@@ -1,0 +1,1 @@
+pnpm lint:spell && pnpm exec lint-staged
