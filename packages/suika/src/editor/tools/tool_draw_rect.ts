@@ -2,7 +2,6 @@
  * 绘制矩形工具
  */
 
-import hotkeys from "hotkeys-js";
 import type { Rect } from "../../scene/rect";
 import type { IPoint } from "../../types";
 import { noop } from "../../utils/common";
