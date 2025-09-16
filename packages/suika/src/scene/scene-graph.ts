@@ -1,5 +1,6 @@
-import type { IBox, IPoint, IRect } from "../types";
-import { drawCircle, rotateInCanvas } from "../utils/canvas";
+import { Editor } from '../editor/editor';
+import type { IBox, IPoint, IRect } from '../types';
+import { drawCircle, rotateInCanvas } from '../utils/canvas';
 import {
   arr2point,
   getRectCenterPoint,
@@ -7,12 +8,11 @@ import {
   isPointInCircle,
   isPointInRect,
   isRectContain,
-} from "../utils/graphics";
-import { Editor } from "../editor/editor";
-import { transformRotate } from "../utils/transform";
-import { Rect } from "./rect";
-import { getFill, Graph } from "./graph";
-import { Ellipse } from "./ellipse";
+} from '../utils/graphics';
+import { transformRotate } from '../utils/transform';
+import { Ellipse } from './ellipse';
+import { getFill, Graph } from './graph';
+import { Rect } from './rect';
 
 const DOUBLE_PI = Math.PI * 2;
 
@@ -77,6 +77,13 @@ export class SceneGraph {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     // 清空画布
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // 绘制背景色
+    ctx.save();
+    ctx.fillStyle = setting.canvasBgColor;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
     // 按 zoom 缩放坐标系
     ctx.scale(zoom, zoom);
     // 平移坐标系
@@ -108,7 +115,7 @@ export class SceneGraph {
           element.height / 2,
           element.rotation || 0,
           0,
-          DOUBLE_PI
+          DOUBLE_PI,
         );
         ctx.fill();
         ctx.closePath();
@@ -141,7 +148,7 @@ export class SceneGraph {
         xInViewport,
         yInViewport,
         widthInViewport,
-        heightInViewport
+        heightInViewport,
       );
     }
 
@@ -191,7 +198,7 @@ export class SceneGraph {
     }
 
     const bBoxes = selectedElements.map((element) =>
-      element.getBBoxWithoutRotation()
+      element.getBBoxWithoutRotation(),
     );
 
     // 2. 高亮选中盒
@@ -219,7 +226,7 @@ export class SceneGraph {
         xInViewport,
         yInViewport,
         bBox.width * zoom,
-        bBox.height * zoom
+        bBox.height * zoom,
       );
       ctx.restore();
     }
@@ -228,7 +235,7 @@ export class SceneGraph {
     // 多个选中元素时，才绘制选中盒
     if (selectedElements.length > 1) {
       const bBoxesWithRotation = selectedElements.map((element) =>
-        element.getBBox()
+        element.getBBox(),
       );
       const composedBBox = getRectsBBox(...bBoxesWithRotation);
       // 2.高亮选中盒
@@ -239,7 +246,7 @@ export class SceneGraph {
         xInViewport,
         yInViewport,
         composedBBox.width * zoom,
-        composedBBox.height * zoom
+        composedBBox.height * zoom,
       );
     }
   }
@@ -260,13 +267,13 @@ export class SceneGraph {
     // 单个元素，要考虑旋转
     if (selectedElements.length === 1) {
       bBoxes = selectedElements.map((element) =>
-        element.getBBoxWithoutRotation()
+        element.getBBoxWithoutRotation(),
       );
       const element = selectedElements[0];
       const [cx, cy] = getRectCenterPoint(element);
       if (element.rotation) {
         point = arr2point(
-          transformRotate(point.x, point.y, -element.rotation, cx, cy)
+          transformRotate(point.x, point.y, -element.rotation, cx, cy),
         );
       }
     }
@@ -298,8 +305,8 @@ export class SceneGraph {
               hitPointer.y,
               -element.rotation,
               cx,
-              cy
-            )
+              cy,
+            ),
           )
         : hitPointer;
 
@@ -325,7 +332,7 @@ export class SceneGraph {
   getElementsInSelection() {
     const selection = this.selection;
     if (selection === null) {
-      console.warn("selection 为 null，请确认在正确的时机调用当前方法");
+      console.warn('selection 为 null，请确认在正确的时机调用当前方法');
       return [];
     }
 
@@ -380,8 +387,8 @@ export class SceneGraph {
             rotation.y,
             singleSelectElement.rotation,
             cx,
-            cy
-          )
+            cy,
+          ),
         );
       }
 

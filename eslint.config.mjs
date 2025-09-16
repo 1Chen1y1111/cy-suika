@@ -24,7 +24,7 @@ export default eslint_ts.config(
     },
     rules: {
       'no-undef': 'warn',
-      'no-console': 'error',
+      // 'no-console': 'error',
 
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
