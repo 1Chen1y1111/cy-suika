@@ -85,12 +85,10 @@ class Ruler {
     const ctx = this.editor.ctx;
     const zoom = this.editor.zoomManager.getZoom();
     const viewport = this.editor.viewportManager.getViewport();
-    console.log('🚀 ~ Ruler ~ drawXRuler ~ viewport:', viewport);
     const stepInScene = getStepByZoom(zoom);
 
     const startX = setting.rulerWidth;
     let startXInScene = viewport.x + startX / zoom;
-    console.log('🚀 ~ 111', startX, startXInScene);
     startXInScene = getClosestVal(startXInScene, stepInScene);
 
     const endX = viewport.width;
