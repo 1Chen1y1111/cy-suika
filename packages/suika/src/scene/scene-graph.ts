@@ -134,8 +134,11 @@ export class SceneGraph {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
+    // 获取绘制选中元素的包围盒（用于旋转）
+    const selectedElementsBBox = this.editor.selectedElements.getBBox();
+
     // 3. 绘制 选中框
-    this.highLightSelectedBox();
+    this.highLightSelectedBox(selectedElementsBBox);
 
     // 4. 绘制选区（使用选区工具时用到）
     if (this.selection) {
@@ -163,7 +166,8 @@ export class SceneGraph {
     }
 
     // 5. 绘制 “旋转” 控制点
-    const handle = (this.handle = this.getTransformHandle());
+    const handle = (this.handle =
+      this.getTransformHandle(selectedElementsBBox));
     if (handle) {
       ctx.save();
       ctx.strokeStyle = setting.handleRotationStroke;
@@ -204,14 +208,14 @@ export class SceneGraph {
   }
 
   /**
-   * 高亮选中盒
+   * 绘制每个元素的轮廓，以及包围它们的包围盒
    */
-  private highLightSelectedBox() {
-    // 1. 计算选中盒
-    const selectedElements = this.editor.selectedElements.getItems();
-    if (selectedElements.length === 0) {
+  private highLightSelectedBox(selectedElementsBBox: IBox | null) {
+    // 绘制每个元素的包围盒 （FIXME: 改为绘制轮廓）
+    if (selectedElementsBBox === null) {
       return;
     }
+    const selectedElements = this.editor.selectedElements.getItems();
 
     const bBoxes = selectedElements.map((element) =>
       element.getBBoxWithoutRotation(),
@@ -223,7 +227,7 @@ export class SceneGraph {
 
     ctx.save();
 
-    // 高亮元素轮廓
+    // TODO: 椭圆圆形，要绘制原型轮廓
     for (let i = 0, len = bBoxes.length; i < len; i++) {
       ctx.save();
       const bBox = bBoxes[i];
@@ -249,22 +253,21 @@ export class SceneGraph {
       ctx.restore();
     }
 
-    // 只有单个选中元素，不绘制选中盒
+    /**************** 绘制多个图形组成的包围盒 ****************/
     // 多个选中元素时，才绘制选中盒
     if (selectedElements.length > 1) {
-      const bBoxesWithRotation = selectedElements.map((element) =>
-        element.getBBox(),
-      );
-      const composedBBox = getRectsBBox(...bBoxesWithRotation);
       // 2.高亮选中盒
       ctx.strokeStyle = this.editor.setting.guideBBoxStroke;
       const { x: xInViewport, y: yInViewport } =
-        this.editor.sceneCoordsToViewport(composedBBox.x, composedBBox.y);
+        this.editor.sceneCoordsToViewport(
+          selectedElementsBBox.x,
+          selectedElementsBBox.y,
+        );
       ctx.strokeRect(
         xInViewport,
         yInViewport,
-        composedBBox.width * zoom,
-        composedBBox.height * zoom,
+        selectedElementsBBox.width * zoom,
+        selectedElementsBBox.height * zoom,
       );
     }
 
@@ -284,11 +287,11 @@ export class SceneGraph {
 
     let bBoxes: IBox[];
     // 【单个元素被选中】求不考虑旋转的 bBox，将其和旋转后的角度比较
-    // 单个元素，要考虑旋转
     if (selectedElements.length === 1) {
       bBoxes = selectedElements.map((element) =>
         element.getBBoxWithoutRotation(),
       );
+      // 单个元素，要考虑旋转
       const element = selectedElements[0];
       const [cx, cy] = getRectCenterPoint(element);
       if (element.rotation) {
@@ -371,7 +374,10 @@ export class SceneGraph {
    * 获取变换控制点
    * @returns 变换控制点
    */
-  getTransformHandle() {
+  getTransformHandle(selectedElementsBBox: IBox | null) {
+    if (selectedElementsBBox === null) {
+      return null;
+    }
     /**
      * rotation: 旋转方向为正北方向
      *
@@ -384,8 +390,12 @@ export class SceneGraph {
     // 1. 先考虑 “单个元素” 的 “旋转” 控制点
     const selectedElements = this.editor.selectedElements.getItems();
     const zoom = this.editor.zoomManager.getZoom();
+    const setting = this.editor.setting;
 
     if (selectedElements.length === 0) {
+      console.error(
+        '根据逻辑分支，代码走到这里 selectedElements.length 不可能为 0',
+      );
       return null;
     }
     if (selectedElements.length === 1) {
@@ -395,7 +405,7 @@ export class SceneGraph {
       // 旋转位置
       let rotation = {
         x: x + width / 2,
-        y: y - 14 / zoom,
+        y: y - setting.handleRotationLineLength / zoom,
       };
 
       const [cx, cy] = this.editor.selectedElements.getCenterPoint();
@@ -415,8 +425,18 @@ export class SceneGraph {
       return {
         rotation,
       };
-    } else {
-      return null;
+    }
+    // 多个图形被选中
+    else {
+      const { x, y, width } = selectedElementsBBox;
+      const rotation = {
+        x: x + width / 2,
+        y: y - setting.handleRotationLineLength / zoom,
+      };
+
+      return {
+        rotation,
+      };
     }
   }
 }

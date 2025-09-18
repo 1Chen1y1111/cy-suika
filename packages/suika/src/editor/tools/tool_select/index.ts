@@ -1,15 +1,15 @@
-import type { Graph } from "../../../scene/graph";
-import type { Rect } from "../../../scene/rect";
-import type { IPoint } from "../../../types";
-import type { Editor } from "../../editor";
-import type { IBaseTool, ITool } from "../type";
-import { DrawSelectionBox } from "./draw_select_box";
-import { SelectMoveTool } from "./move";
-import { SelectRotationTool } from "./rotation";
+import type { Graph } from '../../../scene/graph';
+import type { Rect } from '../../../scene/rect';
+import type { IPoint } from '../../../types';
+import type { Editor } from '../../editor';
+import type { IBaseTool, ITool } from '../type';
+import { DrawSelectionBox } from './draw_select_box';
+import { SelectMoveTool } from './move';
+import { SelectRotationTool } from './rotation';
 
 export class SelectTool implements ITool {
-  static type = "select";
-  type = "select";
+  static type = 'select';
+  type = 'select';
 
   startPointer: IPoint = { x: -1, y: -1 };
 
@@ -34,12 +34,12 @@ export class SelectTool implements ITool {
   }
 
   active() {
-    this.editor.setCursor("");
-    console.log("select 工具挂载");
+    this.editor.setCursor('');
+    console.log('select 工具挂载');
   }
 
   inactive() {
-    this.editor.setCursor("");
+    this.editor.setCursor('');
     this.editor.selectedElements.clear();
     this.editor.sceneGraph.render();
   }
@@ -57,7 +57,7 @@ export class SelectTool implements ITool {
     // 2. 没选中，拖拽，产生选区
     // 3. 选中缩放或旋转控制点
     // 4. 选中 选中框 内部
-    // 5.按住 shift 键，可进行连选
+    // 5. 按住 shift 键，可进行连选
 
     const sceneGraph = this.editor.sceneGraph;
     const selectedElements = this.editor.selectedElements;
@@ -104,7 +104,7 @@ export class SelectTool implements ITool {
       this.currStrategy.active();
       this.currStrategy.start(e);
     } else {
-      throw new Error("没有根据判断选择策略，代码有问题");
+      throw new Error('没有根据判断选择策略，代码有问题');
     }
   }
 
@@ -118,7 +118,7 @@ export class SelectTool implements ITool {
     if (this.currStrategy) {
       this.currStrategy.drag(e);
     } else {
-      throw new Error("没有根据判断选择策略，代码有问题");
+      throw new Error('没有根据判断选择策略，代码有问题');
     }
   }
 
@@ -143,7 +143,7 @@ export class SelectTool implements ITool {
       currStrategy.end(e);
       currStrategy.inactive();
     } else {
-      throw new Error("没有根据判断选择策略，代码有问题");
+      throw new Error('没有根据判断选择策略，代码有问题');
     }
   }
 }

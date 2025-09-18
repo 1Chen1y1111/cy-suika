@@ -1,10 +1,16 @@
-import hotkeys from "hotkeys-js";
-import type { IPoint } from "../../../types";
-import { getClosestVal, shallowCompare } from "../../../utils/common";
-import { calRadian } from "../../../utils/graphics";
-import { SetElementsAttrs } from "../../commands/set_elements_attrs";
-import type { Editor } from "../../editor";
-import type { IBaseTool } from "../type";
+import hotkeys from 'hotkeys-js';
+
+import type { IPoint } from '../../../types';
+import { getClosestVal } from '../../../utils/common';
+import {
+  calcVectorRadian,
+  getRectCenterPoint,
+  normalizeAngle,
+} from '../../../utils/graphics';
+import { transformRotate } from '../../../utils/transform';
+import { SetElementsAttrs } from '../../commands/set_elements_attrs';
+import type { Editor } from '../../editor';
+import type { IBaseTool } from '../type';
 
 /**
  * 选中工具的
@@ -12,14 +18,14 @@ import type { IBaseTool } from "../type";
  * 移动元素场景
  */
 export class SelectRotationTool implements IBaseTool {
-  startPointer: IPoint = { x: -1, y: -1 }; // 暂时用不上
-  lastPointer: IPoint | null = null;
-  startPoints: IPoint[] = [];
+  private startPointer: IPoint = { x: -1, y: -1 };
+  private lastPointer: IPoint | null = null;
+  private dRotation: number = 0; // 按下，然后释放的整个过程，产生的相对角度
 
-  prevRotation: Array<number | undefined> = [];
-  rotation?: number;
-
-  constructor(private editor: Editor) {}
+  private selectedElementsBBoxCenter: [x: number, y: number] | null = null;
+  private prevRotations: number[] = [];
+  private prevElementCenters: [x: number, y: number][] = [];
+  private prevElementHalfSizes: [width: number, height: number][] = [];
 
   private shiftPressHandler = () => {
     if (hotkeys.shift) {
@@ -27,20 +33,40 @@ export class SelectRotationTool implements IBaseTool {
     }
   };
 
+  constructor(private editor: Editor) {}
+
   active() {
-    hotkeys("*", { keydown: true, keyup: true }, this.shiftPressHandler);
+    hotkeys('*', { keydown: true, keyup: true }, this.shiftPressHandler);
   }
 
   inactive() {
-    hotkeys.unbind("*", this.shiftPressHandler);
+    hotkeys.unbind('*', this.shiftPressHandler);
   }
 
   start(e: PointerEvent) {
     this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
     this.lastPointer = null;
+    this.dRotation = 0;
 
     const selectedElements = this.editor.selectedElements.getItems();
-    this.prevRotation = selectedElements.map((el) => el.rotation || 0);
+
+    this.prevRotations = [];
+    this.prevElementCenters = [];
+    this.prevElementHalfSizes = [];
+    // 记录旋转前所有元素的（1）旋转值、（2）中点、（3）宽高 / 2
+    for (let i = 0, len = selectedElements.length; i < len; i++) {
+      const el = selectedElements[i];
+      this.prevRotations[i] = el.rotation || 0;
+      const bBox = el.getBBoxWithoutRotation();
+      this.prevElementCenters[i] = getRectCenterPoint(bBox);
+      this.prevElementHalfSizes[i] = [bBox.width / 2, bBox.height / 2];
+    }
+
+    // 记录组合包围盒的中心点
+    const selectedElementsBBox = this.editor.selectedElements.getBBox();
+    this.selectedElementsBBoxCenter = selectedElementsBBox
+      ? getRectCenterPoint(selectedElementsBBox)
+      : null;
   }
 
   drag(e: PointerEvent) {
@@ -55,7 +81,7 @@ export class SelectRotationTool implements IBaseTool {
 
     // 计算旋转角度
     const selectedElements = this.editor.selectedElements.getItems();
-    // TODO: 多个元素旋转比较复杂，晚点再实现，单个元素旋转
+    /**** 旋转单个元素 ****/
     if (selectedElements.length === 1) {
       const element = selectedElements[0];
       const { x, y, width, height } = element;
@@ -65,7 +91,7 @@ export class SelectRotationTool implements IBaseTool {
       const cy = y + height / 2;
 
       // 计算向量夹角
-      let rotation = calRadian(cx, cy, lastPointer.x, lastPointer.y);
+      let rotation = calcVectorRadian(cx, cy, lastPointer.x, lastPointer.y);
 
       if (this.editor.hotkeysManager.isShiftPressing) {
         const lockRotation = this.editor.setting.lockRotation;
@@ -73,32 +99,71 @@ export class SelectRotationTool implements IBaseTool {
       }
 
       element.rotation = rotation;
-      this.rotation = rotation;
-
-      this.editor.sceneGraph.render();
+      this.dRotation = rotation;
     } else if (selectedElements.length > 1) {
-      throw new Error("选中的元素为多个的情况，还没实现");
+      /**** 旋转多个元素 ****/
+      const selectedElementsBBox = this.editor.selectedElements.getBBox();
+      if (selectedElementsBBox) {
+        const [cxInSelectedElementsBBox, cyInSelectedElementsBBox] = this
+          .selectedElementsBBoxCenter as [number, number];
+
+        let dRotation = calcVectorRadian(
+          cxInSelectedElementsBBox,
+          cyInSelectedElementsBBox,
+          lastPointer.x,
+          lastPointer.y,
+        );
+
+        if (this.editor.hotkeysManager.isShiftPressing) {
+          const lockRotation = this.editor.setting.lockRotation;
+          dRotation = getClosestVal(dRotation, lockRotation);
+        }
+
+        const prevElementCenters = this.prevElementCenters;
+        const prevElementHalfSizes = this.prevElementHalfSizes;
+
+        for (let i = 0, len = selectedElements.length; i < len; i++) {
+          const el = selectedElements[i];
+          // 计算新的旋转角度
+          el.rotation = normalizeAngle(this.prevRotations[i] + dRotation); // 这里要 标准化吗？
+
+          const [cx, cy] = prevElementCenters[i];
+          // 计算新的中心点
+          const [newCx, newCy] = transformRotate(
+            cx,
+            cy,
+            dRotation,
+            cxInSelectedElementsBBox,
+            cyInSelectedElementsBBox,
+          );
+
+          // 计算新的中心点
+          const x = newCx - prevElementHalfSizes[i][0];
+          const y = newCy - prevElementHalfSizes[i][1];
+
+          el.x = x;
+          el.y = y;
+        }
+      }
     } else {
-      throw new Error("选中的元素只有一个");
+      throw new Error('选中的元素只有一个');
     }
+
+    this.editor.sceneGraph.render();
   }
 
   end() {
     const selectedElements = this.editor.selectedElements.getItems();
-    const finalRotation = selectedElements.map((el) => el.rotation || 0);
 
-    if (
-      this.rotation !== undefined &&
-      shallowCompare(this.prevRotation, finalRotation)
-    ) {
+    if (this.dRotation !== 0) {
       this.editor.commandManger.pushCommand(
         new SetElementsAttrs(
           selectedElements,
           {
-            rotation: this.rotation,
+            rotation: this.dRotation,
           },
-          this.prevRotation.map((rotation) => ({ rotation }))
-        )
+          this.prevRotations.map((rotation) => ({ rotation })),
+        ),
       );
     }
   }

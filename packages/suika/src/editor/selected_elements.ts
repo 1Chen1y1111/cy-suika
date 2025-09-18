@@ -1,5 +1,6 @@
-import type { Graph } from "../scene/graph";
-import { getRectCenterPoint } from "../utils/graphics";
+import type { Graph } from '../scene/graph';
+import type { IBox } from '../types';
+import { getRectCenterPoint, getRectsBBox } from '../utils/graphics';
 
 export default class SelectedElements {
   private items: Graph[] = [];
@@ -39,11 +40,20 @@ export default class SelectedElements {
     if (this.items.length === 1) {
       return getRectCenterPoint(this.items[0]);
     } else {
-      throw new Error("还没实现，敬请期待");
+      throw new Error('还没实现，敬请期待');
     }
   }
 
   isEmpty() {
     return this.items.length === 0;
+  }
+
+  getBBox(): IBox | null {
+    if (this.isEmpty()) {
+      return null;
+    }
+    const bBoxesWithRotation = this.items.map((element) => element.getBBox());
+
+    return getRectsBBox(...bBoxesWithRotation);
   }
 }

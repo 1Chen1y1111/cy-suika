@@ -1,4 +1,4 @@
-import type { IBox, ICircle, IPoint, IRect } from "../types";
+import type { IBox, ICircle, IPoint, IRect } from '../types';
 
 /**
  * 矩形是否相交
@@ -50,6 +50,24 @@ export const normalizeRect = ({ x, y, width, height }: IRect): IRect => {
 };
 
 /**
+ * 标准化角度
+ * @param angle 角度
+ * @returns 标准化后的角度
+ * @example
+ * normalizeAngle(Math.PI * 2) // 0
+ * normalizeAngle(Math.PI * 3) // Math.PI
+ * normalizeAngle(Math.PI * 4) // 0
+ * normalizeAngle(Math.PI * 5) // Math.PI
+ */
+const PI_DOUBLE = 2 * Math.PI;
+export const normalizeAngle = (angle: number) => {
+  if (angle >= PI_DOUBLE) {
+    return angle % PI_DOUBLE;
+  }
+  return angle;
+};
+
+/**
  * 求多个矩形组成的包围盒
  * @param rects 矩形数组
  * @returns 包围盒
@@ -58,7 +76,7 @@ export const normalizeRect = ({ x, y, width, height }: IRect): IRect => {
  */
 export function getRectsBBox(...rects: IRect[]): IBox {
   if (rects.length === 0) {
-    throw new Error("矩形数量不能为 0");
+    throw new Error('矩形数量不能为 0');
   }
   const first = rects[0];
   let x = first.x;
@@ -162,18 +180,19 @@ export function getRectCenterPoint({
 
 /**
  * 求向量到右侧轴(x正半轴)的夹角
+ * 范围在 [0, Math.PI * 2)
  * @param cx 中心点 x
  * @param cy 中心点 y
  * @param x 点 x
  * @param y 点 y
  * @returns 夹角
  * @example
- * calRadian(0, 0, 100, 100) // 0
- * calRadian(0, 0, 0, 100) // Math.PI / 2
- * calRadian(0, 0, -100, 100) // Math.PI
- * calRadian(0, 0, -100, -100) // Math.PI * 3 / 2
+ * calcVectorRadian(0, 0, 100, 100) // 0
+ * calcVectorRadian(0, 0, 0, 100) // Math.PI / 2
+ * calcVectorRadian(0, 0, -100, 100) // Math.PI
+ * calcVectorRadian(0, 0, -100, -100) // Math.PI * 3 / 2
  */
-export function calRadian(cx: number, cy: number, x: number, y: number) {
+export function calcVectorRadian(cx: number, cy: number, x: number, y: number) {
   const a = [x - cx, y - cy];
   const b = [0, -1];
 
@@ -215,7 +234,7 @@ export function radian2Degree(radian: number) {
  * getAbsoluteCoords({ x: 0, y: 0, width: 100, height: 100 }) // [0, 0, 100, 100, 50, 50]
  */
 export function getAbsoluteCoords(
-  rect: IRect
+  rect: IRect,
 ): [x: number, y: number, x2: number, y2: number, cx: number, cy: number] {
   return [
     rect.x,

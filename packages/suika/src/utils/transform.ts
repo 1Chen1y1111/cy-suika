@@ -18,7 +18,7 @@ type IMatrix = [
   c: number,
   d: number,
   e: number,
-  f: number
+  f: number,
 ];
 
 /**
@@ -36,7 +36,7 @@ type IMatrix = [
  */
 export function transform(
   { x, y }: IVector,
-  [a, b, c, d, e, f]: IMatrix
+  [a, b, c, d, e, f]: IMatrix,
 ): IVector {
   return {
     x: x * a + y * c + e,
@@ -64,7 +64,7 @@ export function transformRotate(
   y: number,
   radian: number,
   cx: number,
-  cy: number
+  cy: number,
 ): [number, number] {
   return [
     (x - cx) * Math.cos(radian) - (y - cy) * Math.sin(radian) + cx,
