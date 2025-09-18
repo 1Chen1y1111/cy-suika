@@ -23,7 +23,7 @@ export default eslint_ts.config(
       },
     },
     rules: {
-      'no-undef': 'warn',
+      // 'no-undef': 'warn',
       // 'no-console': 'error',
 
       'simple-import-sort/imports': 'error',
@@ -52,6 +52,7 @@ export default eslint_ts.config(
     rules: {
       '@typescript-eslint/array-type': 'error',
       '@typescript-eslint/no-for-in-array': 'error',
+      '@typescript-eslint/no-explicit-any': 'warn',
     },
     plugins: {
       '@typescript-eslint': eslint_ts.plugin,

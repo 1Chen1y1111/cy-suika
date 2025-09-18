@@ -1,5 +1,5 @@
 /**
- * 使用 requestAnimationFrame 实现的节流函数。
+ * 使用 requestAnimationFrame 实现的节流函数。限制每帧一次
  *
  * 工作方式：
  * - 在一个浏览器绘制帧内，同一被节流的函数只会执行一次；

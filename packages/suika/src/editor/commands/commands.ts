@@ -1,23 +1,23 @@
-import type { Editor } from "../editor";
-import { AddShapeCommand } from "./draw_shape";
-import { MoveElementsCommand } from "./move_elements";
-import type { ICommand } from "./type";
+import type { Editor } from '../editor';
+import { AddShapeCommand } from './draw_shape';
+import { MoveElementsCommand } from './move_elements';
+import type { ICommand } from './type';
 
-type ICmdName = "AddShape";
+type ICmdName = 'AddShape';
 
 export class CommandManager {
   redoStack: ICommand[] = [];
   undoStack: ICommand[] = [];
 
-  map: {
-    [cmdName: string]: new (...args: any) => any;
-  };
+  map: Record<string, new (...args: any[]) => ICommand>;
 
   constructor(private editor: Editor) {
-    this.map = {
+    this.map = Object.create(null);
+
+    Object.assign(this.map, {
       [AddShapeCommand.type]: AddShapeCommand,
       [MoveElementsCommand.type]: MoveElementsCommand,
-    };
+    });
   }
 
   redo() {
