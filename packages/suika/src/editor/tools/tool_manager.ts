@@ -3,14 +3,14 @@
  * 负责管理工具的创建、切换、事件绑定等
  */
 
-import { noop } from "../../utils/common";
-import EventEmitter from "../../utils/event_emitter";
-import type { Editor } from "../editor";
-import { DragCanvasTool } from "./drag_canvas";
-import { DrawEllipseTool } from "./tool_draw_ellipse";
-import { DrawRectTool } from "./tool_draw_rect";
-import { SelectTool } from "./tool_select";
-import type { ITool } from "./type";
+import { noop } from '../../utils/common';
+import EventEmitter from '../../utils/event_emitter';
+import type { Editor } from '../editor';
+import { DragCanvasTool } from './drag_canvas';
+import { DrawEllipseTool } from './tool_draw_ellipse';
+import { DrawRectTool } from './tool_draw_rect';
+import { SelectTool } from './tool_select';
+import type { ITool } from './type';
 
 export class ToolManager {
   toolMap = new Map<string, ITool>();
@@ -39,8 +39,13 @@ export class ToolManager {
     let isPressing = false;
 
     const handleDown = (e: PointerEvent) => {
+      if (e.button !== 0) {
+        // 只处理左键
+        return;
+      }
+
       if (!this.currentTool) {
-        throw new Error("未设置当前使用工具");
+        throw new Error('未设置当前使用工具');
       }
       isPressing = true;
       this.currentTool.start(e);
@@ -48,7 +53,7 @@ export class ToolManager {
 
     const handleMove = (e: PointerEvent) => {
       if (!this.currentTool) {
-        throw new Error("未设置当前使用工具");
+        throw new Error('未设置当前使用工具');
       }
       if (isPressing) {
         this.currentTool.drag(e);
@@ -56,8 +61,13 @@ export class ToolManager {
     };
 
     const handleUp = (e: PointerEvent) => {
+      if (e.button !== 0) {
+        // 只处理左键
+        return;
+      }
+
       if (!this.currentTool) {
-        throw new Error("未设置当前使用工具");
+        throw new Error('未设置当前使用工具');
       }
       if (isPressing) {
         isPressing = false;
@@ -66,14 +76,14 @@ export class ToolManager {
     };
 
     const canvas = this.editor.canvasElement;
-    canvas.addEventListener("pointerdown", handleDown);
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
+    canvas.addEventListener('pointerdown', handleDown);
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
 
     return function unbindEvent() {
-      canvas.removeEventListener("pointerdown", handleDown);
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
+      canvas.removeEventListener('pointerdown', handleDown);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
     };
   }
 
@@ -96,14 +106,14 @@ export class ToolManager {
 
     currentTool.active();
 
-    this.eventEmitter.emit("change", currentTool.type);
+    this.eventEmitter.emit('change', currentTool.type);
   }
 
-  on(eventName: "change", listener: (toolName: string) => void) {
+  on(eventName: 'change', listener: (toolName: string) => void) {
     this.eventEmitter.on(eventName, listener);
   }
 
-  off(eventName: "change", listener: (toolName: string) => void) {
+  off(eventName: 'change', listener: (toolName: string) => void) {
     this.eventEmitter.off(eventName, listener);
   }
 

@@ -12,9 +12,7 @@ export class CommandManager {
   map: Record<string, new (...args: any[]) => ICommand>;
 
   constructor(private editor: Editor) {
-    this.map = Object.create(null);
-
-    Object.assign(this.map, {
+    this.map = Object.assign(Object.create(null), {
       [AddShapeCommand.type]: AddShapeCommand,
       [MoveElementsCommand.type]: MoveElementsCommand,
     });
