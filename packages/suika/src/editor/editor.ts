@@ -4,7 +4,7 @@ import {
   viewportCoordsToSceneUtil,
 } from '../utils/common';
 import { CommandManager } from './commands/commands';
-import HotkeysManager from './hotkeys_manager';
+import HostEventManager from './host_event_manager';
 import Ruler from './ruler';
 import SelectedElements from './selected_elements';
 import { Setting } from './setting';
@@ -28,7 +28,7 @@ export class Editor {
   toolManager: ToolManager;
   commandManger: CommandManager;
   zoomManager: ZoomManager;
-  hotkeysManager: HotkeysManager;
+  hostEventManager: HostEventManager;
 
   selectedElements: SelectedElements;
   ruler: Ruler;
@@ -39,8 +39,8 @@ export class Editor {
     this.ctx = this.canvasElement.getContext('2d') as CanvasRenderingContext2D;
     this.sceneGraph = new SceneGraph(this);
 
-    this.hotkeysManager = new HotkeysManager(this);
-    this.hotkeysManager.bindHotkeys();
+    this.hostEventManager = new HostEventManager(this);
+    this.hostEventManager.bindHotkeys();
 
     this.setting = new Setting();
 
@@ -72,7 +72,7 @@ export class Editor {
   }
 
   destroy() {
-    this.hotkeysManager.destroy();
+    this.hostEventManager.destroy();
     this.toolManager.unbindEvent();
     this.toolManager.destroy();
   }

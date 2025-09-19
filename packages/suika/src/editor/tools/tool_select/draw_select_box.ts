@@ -1,7 +1,7 @@
-import type { IPoint } from "../../../types";
-import { getRectByTwoCoord } from "../../../utils/graphics";
-import type { Editor } from "../../editor";
-import type { IBaseTool } from "../type";
+import type { IPoint } from '../../../types';
+import { getRectByTwoCoord } from '../../../utils/graphics';
+import type { Editor } from '../../editor';
+import type { IBaseTool } from '../type';
 
 /**
  * 绘制选区框
@@ -23,7 +23,7 @@ export class DrawSelectionBox implements IBaseTool {
   start(e: PointerEvent) {
     this.isShiftPressingWhenStart = false;
 
-    if (this.editor.hotkeysManager.isShiftPressing) {
+    if (this.editor.hostEventManager.isShiftPressing) {
       this.isShiftPressingWhenStart = true;
     } else {
       this.editor.selectedElements.clear();

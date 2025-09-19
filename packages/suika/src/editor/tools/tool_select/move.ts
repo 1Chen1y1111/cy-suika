@@ -1,8 +1,8 @@
-import type { IPoint } from "../../../types";
-import { noop } from "../../../utils/common";
-import { MoveElementsCommand } from "../../commands/move_elements";
-import type { Editor } from "../../editor";
-import type { IBaseTool } from "../type";
+import type { IPoint } from '../../../types';
+import { noop } from '../../../utils/common';
+import { MoveElementsCommand } from '../../commands/move_elements';
+import type { Editor } from '../../editor';
+import type { IBaseTool } from '../type';
 
 /**
  * 选中工具的一个分支
@@ -21,16 +21,16 @@ export class SelectMoveTool implements IBaseTool {
   constructor(private editor: Editor) {}
 
   active() {
-    const hotkeysManager = this.editor.hotkeysManager;
+    const hostEventManager = this.editor.hostEventManager;
     const moveWhenToggleShift = () => {
       if (this.dragPoint) {
         this.move();
       }
     };
 
-    hotkeysManager.on("shiftToggle", moveWhenToggleShift);
+    hostEventManager.on('shiftToggle', moveWhenToggleShift);
     this.unbindEvent = () => {
-      hotkeysManager.off("shiftToggle", moveWhenToggleShift);
+      hostEventManager.off('shiftToggle', moveWhenToggleShift);
     };
   }
 
@@ -58,13 +58,13 @@ export class SelectMoveTool implements IBaseTool {
   private move() {
     const { x, y } = this.editor.viewportCoordsToScene(
       this.dragPoint.x,
-      this.dragPoint.y
+      this.dragPoint.y,
     );
 
     let dx = (this.dx = x - this.startPointer.x);
     let dy = (this.dy = y - this.startPointer.y);
 
-    if (this.editor.hotkeysManager.isShiftPressing) {
+    if (this.editor.hostEventManager.isShiftPressing) {
       if (Math.abs(dx) > Math.abs(dy)) {
         dy = 0;
       } else {
@@ -88,8 +88,8 @@ export class SelectMoveTool implements IBaseTool {
       new MoveElementsCommand(
         this.editor.selectedElements.getItems(),
         this.dx,
-        this.dy
-      )
+        this.dy,
+      ),
     );
   }
 }

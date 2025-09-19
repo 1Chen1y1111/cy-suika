@@ -18,7 +18,6 @@ import type { IBaseTool } from '../type';
  * 移动元素场景
  */
 export class SelectRotationTool implements IBaseTool {
-   
   private startPointer: IPoint = { x: -1, y: -1 };
   private lastPointer: IPoint | null = null;
   private dRotation: number = 0; // 按下，然后释放的整个过程，产生的相对角度
@@ -97,7 +96,7 @@ export class SelectRotationTool implements IBaseTool {
       // 计算向量夹角
       let dRotation = calcVectorRadian(cx, cy, lastPointer.x, lastPointer.y);
 
-      if (this.editor.hotkeysManager.isShiftPressing) {
+      if (this.editor.hostEventManager.isShiftPressing) {
         const lockRotation = this.editor.setting.lockRotation;
         dRotation = getClosestVal(dRotation, lockRotation);
       }
@@ -119,7 +118,7 @@ export class SelectRotationTool implements IBaseTool {
           lastPointer.y,
         );
 
-        if (this.editor.hotkeysManager.isShiftPressing) {
+        if (this.editor.hostEventManager.isShiftPressing) {
           const lockRotation = this.editor.setting.lockRotation;
           dRotation = getClosestVal(dRotation, lockRotation);
         }

@@ -1,13 +1,13 @@
-import { Graph } from "../../scene/graph";
-import type { IPoint } from "../../types";
-import { noop } from "../../utils/common";
-import { normalizeRect } from "../../utils/graphics";
-import { Editor } from "../editor";
-import type { ITool } from "./type";
+import { Graph } from '../../scene/graph';
+import type { IPoint } from '../../types';
+import { noop } from '../../utils/common';
+import { normalizeRect } from '../../utils/graphics';
+import { Editor } from '../editor';
+import type { ITool } from './type';
 
 export abstract class DrawShapeTool implements ITool {
-  static type = "drawShape";
-  type = "drawRect";
+  static type = 'drawShape';
+  type = 'drawRect';
   ShapeCtor: typeof Graph = Graph;
 
   startPointer: IPoint = { x: -1, y: -1 };
@@ -21,42 +21,42 @@ export abstract class DrawShapeTool implements ITool {
   constructor(private editor: Editor) {}
   active() {
     const editor = this.editor;
-    editor.setCursor("crosshair");
+    editor.setCursor('crosshair');
 
-    const hotkeysManager = editor.hotkeysManager;
+    const hostEventManager = editor.hostEventManager;
     const updateRectWhenShiftToggle = () => {
       if (this.isDragging) {
         this.updateRect();
       }
     };
-    hotkeysManager.on("shiftToggle", updateRectWhenShiftToggle);
+    hostEventManager.on('shiftToggle', updateRectWhenShiftToggle);
 
     const updateRectWhenViewportTranslate = () => {
-      if (editor.hotkeysManager.isDraggingCanvasBySpace) {
+      if (editor.hostEventManager.isDraggingCanvasBySpace) {
         return;
       }
       if (this.isDragging) {
         this.lastDragPointer = editor.viewportCoordsToScene(
           this.lastDragPointerInViewport.x,
-          this.lastDragPointerInViewport.y
+          this.lastDragPointerInViewport.y,
         );
         this.updateRect();
       }
     };
-    editor.viewportManager.on("xOrYChange", updateRectWhenViewportTranslate);
+    editor.viewportManager.on('xOrYChange', updateRectWhenViewportTranslate);
 
     this.unbindEvent = () => {
-      hotkeysManager.off("shiftToggle", updateRectWhenShiftToggle);
-      editor.viewportManager.off("xOrYChange", updateRectWhenViewportTranslate);
+      hostEventManager.off('shiftToggle', updateRectWhenShiftToggle);
+      editor.viewportManager.off('xOrYChange', updateRectWhenViewportTranslate);
     };
   }
   inactive() {
-    this.editor.setCursor("");
+    this.editor.setCursor('');
 
     this.unbindEvent();
   }
   start(e: PointerEvent) {
-    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+    if (this.editor.hostEventManager.isDraggingCanvasBySpace) {
       return;
     }
     this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
@@ -64,7 +64,7 @@ export abstract class DrawShapeTool implements ITool {
     this.isDragging = false;
   }
   drag(e: PointerEvent) {
-    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+    if (this.editor.hostEventManager.isDraggingCanvasBySpace) {
       return;
     }
     this.isDragging = true;
@@ -74,7 +74,7 @@ export abstract class DrawShapeTool implements ITool {
     };
     this.lastDragPointer = this.editor.viewportCoordsToScene(
       e.clientX,
-      e.clientY
+      e.clientY,
     );
     this.updateRect();
   }
@@ -94,7 +94,7 @@ export abstract class DrawShapeTool implements ITool {
     };
 
     // 按住 shift 绘制正方形
-    if (this.editor.hotkeysManager.isShiftPressing) {
+    if (this.editor.hostEventManager.isShiftPressing) {
       if (Math.abs(width) > Math.abs(height)) {
         rect.height = Math.sign(height) * Math.abs(width);
       } else {
@@ -122,7 +122,7 @@ export abstract class DrawShapeTool implements ITool {
     sceneGraph.render();
   }
   end(e: PointerEvent) {
-    if (this.editor.hotkeysManager.isDraggingCanvasBySpace) {
+    if (this.editor.hostEventManager.isDraggingCanvasBySpace) {
       return;
     }
     this.isDragging = false;
@@ -146,6 +146,6 @@ export abstract class DrawShapeTool implements ITool {
       this.editor.sceneGraph.render();
     }
 
-    this.editor.commandManger.execCmd("AddShape", this.drawingShape);
+    this.editor.commandManger.execCmd('AddShape', this.drawingShape);
   }
 }

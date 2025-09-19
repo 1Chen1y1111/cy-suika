@@ -2,13 +2,14 @@
  * 按键、鼠标事件管理
  */
 
-import hotkeys from "hotkeys-js";
-import { noop } from "../utils/common";
-import type { Editor } from "./editor";
-import type { IBox, IPoint } from "../types";
-import EventEmitter from "../utils/event_emitter";
+import hotkeys from 'hotkeys-js';
 
-class HotkeysManager {
+import type { IBox, IPoint } from '../types';
+import { noop } from '../utils/common';
+import EventEmitter from '../utils/event_emitter';
+import type { Editor } from './editor';
+
+class HostEventManager {
   isShiftPressing = false;
   isCtrlPressing = false;
   isCommandPressing = false;
@@ -17,7 +18,7 @@ class HotkeysManager {
   isDraggingCanvasBySpace = false;
   isEnableDragCanvasBySpace = true;
 
-  private prevCursor = "";
+  private prevCursor = '';
 
   private unbindScrollEventToZoom: () => void = noop;
   private unbindDragCanvasEvent: () => void = noop;
@@ -34,42 +35,42 @@ class HotkeysManager {
   }
 
   private bindModifiersRecordEvent() {
-    hotkeys("*", { keydown: true, keyup: true }, (event) => {
+    hotkeys('*', { keydown: true, keyup: true }, (event) => {
       if (hotkeys.shift) {
         const prev = this.isShiftPressing;
-        if (event.type === "keydown") {
+        if (event.type === 'keydown') {
           this.isShiftPressing = true;
         }
 
         if (prev !== this.isShiftPressing) {
-          this.eventEmitter.emit("shiftToggle");
+          this.eventEmitter.emit('shiftToggle');
         }
       }
 
       if (hotkeys.ctrl) {
-        if (event.type === "keydown") {
+        if (event.type === 'keydown') {
           this.isCtrlPressing = true;
         }
       }
 
       if (hotkeys.command) {
-        if (event.type === "keydown") {
+        if (event.type === 'keydown') {
           this.isCommandPressing = true;
         }
       }
 
-      if (event.type === "keyup") {
+      if (event.type === 'keyup') {
         this.isShiftPressing = false;
         this.isCtrlPressing = false;
         this.isCommandPressing = false;
       }
     });
 
-    hotkeys("space", { keydown: true, keyup: true }, (event) => {
+    hotkeys('space', { keydown: true, keyup: true }, (event) => {
       const prev = this.isSpacePressing;
-      if (event.type === "keydown") {
+      if (event.type === 'keydown') {
         this.isSpacePressing = true;
-      } else if (event.type === "keyup") {
+      } else if (event.type === 'keyup') {
         this.isSpacePressing = false;
       }
 
@@ -89,10 +90,10 @@ class HotkeysManager {
   /**
    * shiftToggle 键会在切换时触发，按住 shift 不放，只会触发一次
    */
-  on(eventName: "shiftToggle", handler: () => void) {
+  on(eventName: 'shiftToggle', handler: () => void) {
     this.eventEmitter.on(eventName, handler);
   }
-  off(eventName: "shiftToggle", handler: () => void) {
+  off(eventName: 'shiftToggle', handler: () => void) {
     this.eventEmitter.off(eventName, handler);
   }
 
@@ -100,11 +101,11 @@ class HotkeysManager {
    * 操作快捷键，比如 ctrl+z 撤销
    */
   private bindActionHotkeys() {
-    hotkeys("ctrl+z, command+z", { keydown: true }, () => {
+    hotkeys('ctrl+z, command+z', { keydown: true }, () => {
       this.editor.commandManger.undo();
     });
 
-    hotkeys("ctrl+shift+z, command+shift+z", { keydown: true }, () => {
+    hotkeys('ctrl+shift+z, command+shift+z', { keydown: true }, () => {
       this.editor.commandManger.redo();
     });
   }
@@ -135,16 +136,16 @@ class HotkeysManager {
         const zoom = editor.zoomManager.getZoom();
         editor.viewportManager.translate(
           event.deltaX / zoom,
-          event.deltaY / zoom
+          event.deltaY / zoom,
         );
         editor.sceneGraph.render();
       }
     };
 
-    editor.canvasElement.addEventListener("wheel", handler);
+    editor.canvasElement.addEventListener('wheel', handler);
 
     this.unbindScrollEventToZoom = () => {
-      editor.canvasElement.removeEventListener("wheel", handler);
+      editor.canvasElement.removeEventListener('wheel', handler);
     };
   }
 
@@ -161,7 +162,7 @@ class HotkeysManager {
       this.isDraggingCanvasBySpace = false;
 
       if (this.isEnableDragCanvasBySpace && this.isSpacePressing) {
-        this.editor.setCursor("grabbing");
+        this.editor.setCursor('grabbing');
         this.isDraggingCanvasBySpace = true;
         startPointer = {
           x: event.clientX,
@@ -171,8 +172,8 @@ class HotkeysManager {
       }
     };
     this.editor.canvasElement.addEventListener(
-      "pointerdown",
-      pointerdownHandler
+      'pointerdown',
+      pointerdownHandler,
     );
 
     // 鼠标移动
@@ -192,24 +193,24 @@ class HotkeysManager {
         this.editor.sceneGraph.render();
       }
     };
-    window.addEventListener("pointermove", pointermoveHandler);
+    window.addEventListener('pointermove', pointermoveHandler);
 
     // 鼠标释放
     const pointerupHandler = () => {
       if (this.isDraggingCanvasBySpace) {
-        this.editor.setCursor(this.isSpacePressing ? "grab" : this.prevCursor);
+        this.editor.setCursor(this.isSpacePressing ? 'grab' : this.prevCursor);
       }
       startPointer = null;
       setTimeout(() => {
         this.isDraggingCanvasBySpace = false;
       });
     };
-    window.addEventListener("pointerup", pointerupHandler);
+    window.addEventListener('pointerup', pointerupHandler);
 
     this.unbindDragCanvasEvent = () => {
       this.editor.canvasElement.removeEventListener(
-        "pointerdown",
-        pointerdownHandler
+        'pointerdown',
+        pointerdownHandler,
       );
     };
   }
@@ -229,4 +230,4 @@ class HotkeysManager {
   }
 }
 
-export default HotkeysManager;
+export default HostEventManager;
