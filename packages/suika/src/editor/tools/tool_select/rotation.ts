@@ -18,6 +18,8 @@ import type { IBaseTool } from '../type';
  * 移动元素场景
  */
 export class SelectRotationTool implements IBaseTool {
+   
+  private startPointer: IPoint = { x: -1, y: -1 };
   private lastPointer: IPoint | null = null;
   private dRotation: number = 0; // 按下，然后释放的整个过程，产生的相对角度
 

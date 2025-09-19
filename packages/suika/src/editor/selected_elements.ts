@@ -1,12 +1,19 @@
 import type { Graph } from '../scene/graph';
 import type { IBox } from '../types';
+import { isSameArray } from '../utils/common';
+import EventEmitter from '../utils/event_emitter';
 import { getRectCenterPoint, getRectsBBox } from '../utils/graphics';
 
 export default class SelectedElements {
   private items: Graph[] = [];
+  private eventEmitter = new EventEmitter();
 
   setItems(items: Graph[]) {
+    const prevItems = this.items;
     this.items = items;
+    if (!isSameArray(prevItems, items)) {
+      this.eventEmitter.emit('itemsChange', items);
+    }
   }
 
   getItems() {
@@ -15,6 +22,7 @@ export default class SelectedElements {
 
   clear() {
     this.items = [];
+    this.eventEmitter.emit('itemsChange', this.items);
   }
 
   /**
@@ -22,9 +30,10 @@ export default class SelectedElements {
    * 如果已选中元素中存在追加元素，将其从已选中元素中取出，否则添加进去
    */
   toggleElement(addedElements: Graph[]) {
+    const prevItems = this.items;
     const retItems: Graph[] = [];
-    for (let i = 0, len = this.items.length; i < len; i++) {
-      const item = this.items[i];
+    for (let i = 0, len = prevItems.length; i < len; i++) {
+      const item = prevItems[i];
       const idx = addedElements.indexOf(item);
       if (idx === -1) {
         retItems.push(item);
@@ -34,6 +43,10 @@ export default class SelectedElements {
     }
     retItems.push(...addedElements);
     this.items = retItems;
+
+    if (!isSameArray(prevItems, retItems)) {
+      this.eventEmitter.emit('itemsChange', this.items);
+    }
   }
 
   getCenterPoint() {
@@ -55,5 +68,13 @@ export default class SelectedElements {
     const bBoxesWithRotation = this.items.map((element) => element.getBBox());
 
     return getRectsBBox(...bBoxesWithRotation);
+  }
+
+  on(eventName: 'itemsChange', handler: (items: Graph[]) => void) {
+    this.eventEmitter.on(eventName, handler);
+  }
+
+  off(eventName: 'itemsChange', handler: (items: Graph[]) => void) {
+    this.eventEmitter.off(eventName, handler);
   }
 }

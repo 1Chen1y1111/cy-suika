@@ -1,6 +1,7 @@
 import { Editor } from '../editor/editor';
 import type { IBox, IPoint, IRect } from '../types';
 import { drawCircle, rotateInCanvas } from '../utils/canvas';
+import EventEmitter from '../utils/event_emitter';
 import {
   arr2point,
   getRectCenterPoint,
@@ -22,7 +23,7 @@ const DOUBLE_PI = Math.PI * 2;
  * 图形树
  */
 export class SceneGraph {
-  children: Graph[] = [];
+  private children: Graph[] = [];
 
   selection: {
     x: number;
@@ -32,7 +33,8 @@ export class SceneGraph {
   } | null = null;
 
   // 旋转控制点
-  handle: { rotation: IPoint } | null = null;
+  private handle: { rotation: IPoint } | null = null;
+  private eventEmitter = new EventEmitter();
 
   constructor(private editor: Editor) {}
 
@@ -180,10 +182,14 @@ export class SceneGraph {
       ctx.restore();
     }
 
+    // TODO: 在画布缩放比大于 800% 时，绘制以像素点为单位的网格
+
     // 6. 绘制 标尺
     this.editor.ruler.draw();
 
     ctx.restore();
+
+    this.eventEmitter.emit('render');
   });
 
   /**
@@ -374,7 +380,7 @@ export class SceneGraph {
    * 获取变换控制点
    * @returns 变换控制点
    */
-  getTransformHandle(selectedElementsBBox: IBox | null) {
+  private getTransformHandle(selectedElementsBBox: IBox | null) {
     if (selectedElementsBBox === null) {
       return null;
     }
@@ -438,5 +444,13 @@ export class SceneGraph {
         rotation,
       };
     }
+  }
+
+  on(eventName: 'render', handler: () => void) {
+    this.eventEmitter.on(eventName, handler);
+  }
+
+  off(eventName: 'render', handler: () => void) {
+    this.eventEmitter.off(eventName, handler);
   }
 }
