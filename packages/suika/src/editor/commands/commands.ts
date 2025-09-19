@@ -32,6 +32,7 @@ export class CommandManager {
   undo() {
     if (this.undoStack.length > 0) {
       const command = this.undoStack.pop();
+      console.log('🚀 ~ CommandManager ~ undo ~ command:', command);
       this.redoStack.push(command!);
       command?.undo();
 
@@ -42,7 +43,9 @@ export class CommandManager {
 
   pushCommand(cmd: ICommand) {
     this.undoStack.push(cmd);
+    console.log('🚀 ~  undoStack:', this.undoStack);
     this.redoStack = [];
+    console.log('🚀 ~ redoStack:', this.redoStack);
   }
 
   execCmd(cmdName: ICmdName, ...options: any[]) {

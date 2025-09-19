@@ -1,5 +1,5 @@
-import type { Rect } from "../../scene/rect";
-import type { ICommand } from "./type";
+import type { Rect } from '../../scene/rect';
+import type { ICommand } from './type';
 
 type IAttrs = Partial<{
   x: number;
@@ -10,18 +10,18 @@ type IAttrs = Partial<{
 }>;
 
 /**
- * 设置元素属性
+ * 批量修改元素属性
  */
 export class SetElementsAttrs implements ICommand {
-  static readonly type = "SetElementsAttrs";
+  static readonly type = 'SetElementsAttrs';
+
   elements: Rect[] = [];
-
   prevAttrs: IAttrs[] = [];
-  attrs: IAttrs;
+  attrs: IAttrs | IAttrs[];
 
-  constructor(elements: Rect[], attrs: IAttrs, preAttrs: IAttrs[]) {
+  constructor(elements: Rect[], attrs: IAttrs | IAttrs[], preAttrs: IAttrs[]) {
     if (elements.length !== preAttrs.length) {
-      throw new Error("elements 和 preAttrs 数量不匹配");
+      throw new Error('elements 和 preAttrs 数量不匹配');
     }
 
     this.elements = elements;
@@ -32,7 +32,11 @@ export class SetElementsAttrs implements ICommand {
   redo() {
     const { elements, attrs } = this;
     for (let i = 0, len = this.elements.length; i < len; i++) {
-      elements[i].setAttrs(attrs);
+      if (Array.isArray(attrs)) {
+        elements[i].setAttrs(attrs[i]);
+      } else {
+        elements[i].setAttrs(attrs);
+      }
     }
   }
 

@@ -24,6 +24,7 @@ export class SelectRotationTool implements IBaseTool {
 
   private selectedElementsBBoxCenter: [x: number, y: number] | null = null;
   private prevRotations: number[] = [];
+  private prevElementXYs: [x: number, y: number][] = [];
   private prevElementCenters: [x: number, y: number][] = [];
   private prevElementHalfSizes: [width: number, height: number][] = [];
 
@@ -53,11 +54,13 @@ export class SelectRotationTool implements IBaseTool {
     this.prevRotations = [];
     this.prevElementCenters = [];
     this.prevElementHalfSizes = [];
+
     // 记录旋转前所有元素的（1）旋转值、（2）中点、（3）宽高 / 2
     for (let i = 0, len = selectedElements.length; i < len; i++) {
       const el = selectedElements[i];
       this.prevRotations[i] = el.rotation || 0;
       const bBox = el.getBBoxWithoutRotation();
+      this.prevElementXYs[i] = [bBox.x, bBox.y];
       this.prevElementCenters[i] = getRectCenterPoint(bBox);
       this.prevElementHalfSizes[i] = [bBox.width / 2, bBox.height / 2];
     }
@@ -91,15 +94,16 @@ export class SelectRotationTool implements IBaseTool {
       const cy = y + height / 2;
 
       // 计算向量夹角
-      let rotation = calcVectorRadian(cx, cy, lastPointer.x, lastPointer.y);
+      let dRotation = calcVectorRadian(cx, cy, lastPointer.x, lastPointer.y);
 
       if (this.editor.hotkeysManager.isShiftPressing) {
         const lockRotation = this.editor.setting.lockRotation;
-        rotation = getClosestVal(rotation, lockRotation);
+        dRotation = getClosestVal(dRotation, lockRotation);
       }
 
-      element.rotation = rotation;
-      this.dRotation = rotation;
+      this.dRotation = dRotation;
+
+      element.rotation = dRotation;
     } else if (selectedElements.length > 1) {
       /**** 旋转多个元素 ****/
       const selectedElementsBBox = this.editor.selectedElements.getBBox();
@@ -119,13 +123,15 @@ export class SelectRotationTool implements IBaseTool {
           dRotation = getClosestVal(dRotation, lockRotation);
         }
 
+        this.dRotation = dRotation;
+
         const prevElementCenters = this.prevElementCenters;
         const prevElementHalfSizes = this.prevElementHalfSizes;
 
         for (let i = 0, len = selectedElements.length; i < len; i++) {
           const el = selectedElements[i];
           // 计算新的旋转角度
-          el.rotation = normalizeAngle(this.prevRotations[i] + dRotation); // 这里要 标准化吗？
+          el.rotation = normalizeAngle(this.prevRotations[i] + dRotation);
 
           const [cx, cy] = prevElementCenters[i];
           // 计算新的中心点
@@ -146,9 +152,8 @@ export class SelectRotationTool implements IBaseTool {
         }
       }
     } else {
-      throw new Error('选中的元素只有一个');
+      throw new Error('不存在选中的元素');
     }
-
     this.editor.sceneGraph.render();
   }
 
@@ -156,15 +161,34 @@ export class SelectRotationTool implements IBaseTool {
     const selectedElements = this.editor.selectedElements.getItems();
 
     if (this.dRotation !== 0) {
-      this.editor.commandManger.pushCommand(
-        new SetElementsAttrs(
-          selectedElements,
-          {
-            rotation: this.dRotation,
-          },
-          this.prevRotations.map((rotation) => ({ rotation })),
-        ),
-      );
+      if (selectedElements.length === 0) {
+        this.editor.commandManger.pushCommand(
+          new SetElementsAttrs(
+            selectedElements,
+            {
+              rotation: this.dRotation,
+            },
+            this.prevRotations.map((rotation) => ({ rotation })),
+          ),
+        );
+      } else {
+        this.editor.commandManger.pushCommand(
+          new SetElementsAttrs(
+            selectedElements,
+            selectedElements.map((el) => ({
+              rotation: el.rotation,
+              x: el.x,
+              y: el.y,
+            })),
+            this.prevRotations.map((rotation, index) => ({
+              rotation,
+              x: this.prevElementXYs[index][0],
+              y: this.prevElementXYs[index][1],
+            })),
+          ),
+        );
+      }
+      // TODO: 多选的历史记录实现
     }
   }
 }
