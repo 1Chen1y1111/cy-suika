@@ -1,8 +1,8 @@
-import './Header.scss';
+import './style.scss';
 
 import type { FC } from 'react';
 
-import ToolBar from './ToolBar';
+import ToolBar from './components/ToolBar';
 
 const Header: FC = () => {
   return (

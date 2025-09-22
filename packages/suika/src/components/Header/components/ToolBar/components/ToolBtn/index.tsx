@@ -1,4 +1,4 @@
-import './ToolBtn.scss';
+import './style.scss';
 
 import classNames from 'classnames';
 import type { FC } from 'react';

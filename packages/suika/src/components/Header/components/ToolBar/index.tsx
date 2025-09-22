@@ -1,10 +1,10 @@
-import './Toolbar.scss';
+import './style.scss';
 
 import classNames from 'classnames';
-import { type FC,useContext, useEffect, useState } from 'react';
+import { type FC, useContext, useEffect, useState } from 'react';
 
-import { EditorContext } from '../context';
-import ToolBtn from './ToolBtn';
+import { EditorContext } from '../../../../context';
+import ToolBtn from './components/ToolBtn';
 
 const ToolBar: FC = () => {
   const editor = useContext(EditorContext);

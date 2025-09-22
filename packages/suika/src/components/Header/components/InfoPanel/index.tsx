@@ -1,10 +1,10 @@
-import './InfoPanel.scss';
+import './style.scss';
 
-import { type FC,useContext, useEffect, useState } from 'react';
+import { type FC, useContext, useEffect, useState } from 'react';
 
-import { EditorContext } from '../context';
-import { Graph } from '../scene/graph';
-import { getElementRotatedXY, radian2Degree } from '../utils/graphics';
+import { EditorContext } from '../../../../context';
+import type { Graph } from '../../../../scene/graph';
+import { getElementRotatedXY, radian2Degree } from '../../../../utils/graphics';
 
 const InfoPanel: FC = () => {
   const editor = useContext(EditorContext);
