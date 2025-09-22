@@ -1,40 +1,34 @@
-import type { IBox, IPoint } from "../../types";
-import type { Editor } from "../editor";
-import type { ITool } from "./type";
+import type { IBox, IPoint } from '../../types';
+import type { Editor } from '../editor';
+import type { ITool } from './type';
 
 /**
  * 拖拽画布
  */
 export class DragCanvasTool implements ITool {
-  static type = "dragCanvas";
-  type = "dragCanvas";
+  static type = 'dragCanvas';
+  type = 'dragCanvas';
   startPointer: IPoint = { x: -1, y: -1 };
   prevViewport!: IBox;
 
   constructor(private editor: Editor) {}
 
   active() {
-    this.editor.canvasElement.style.cursor = "grab";
+    this.editor.canvasElement.style.cursor = 'grab';
   }
 
   inactive() {
-    this.editor.canvasElement.style.cursor = "";
+    this.editor.canvasElement.style.cursor = '';
   }
 
   start(e: PointerEvent) {
-    this.editor.canvasElement.style.cursor = "grabbing";
-    this.startPointer = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    this.editor.canvasElement.style.cursor = 'grabbing';
+    this.startPointer = this.editor.getPointerXY(e);
     this.prevViewport = this.editor.viewportManager.getViewport();
   }
 
   drag(e: PointerEvent) {
-    const pointer: IPoint = {
-      x: e.clientX,
-      y: e.clientY,
-    };
+    const pointer: IPoint = this.editor.getPointerXY(e);
     const startPointer = this.startPointer;
     const dx = pointer.x - startPointer.x;
     const dy = pointer.y - startPointer.y;
@@ -50,6 +44,6 @@ export class DragCanvasTool implements ITool {
   }
 
   end() {
-    this.editor.canvasElement.style.cursor = "grab";
+    this.editor.canvasElement.style.cursor = 'grab';
   }
 }

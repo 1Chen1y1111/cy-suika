@@ -63,7 +63,11 @@ export class SelectTool implements ITool {
     const selectedElements = this.editor.selectedElements;
     const isShiftPressing = this.editor.hostEventManager.isShiftPressing;
 
-    this.startPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+    const viewportPos = this.editor.getPointerXY(e);
+    this.startPointer = this.editor.viewportCoordsToScene(
+      viewportPos.x,
+      viewportPos.y,
+    );
 
     // 0. 点中 handle（旋转点）
     if (sceneGraph.isInRotationHandle(this.startPointer)) {

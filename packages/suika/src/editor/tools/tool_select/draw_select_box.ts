@@ -29,7 +29,11 @@ export class DrawSelectionBox implements IBaseTool {
       this.editor.selectedElements.clear();
     }
 
-    this.lastPointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+    const viewportPos = this.editor.getPointerXY(e);
+    this.lastPointer = this.editor.viewportCoordsToScene(
+      viewportPos.x,
+      viewportPos.y,
+    );
 
     this.editor.sceneGraph.render();
 
@@ -38,7 +42,11 @@ export class DrawSelectionBox implements IBaseTool {
   }
 
   drag(e: PointerEvent) {
-    const pointer = this.editor.viewportCoordsToScene(e.clientX, e.clientY);
+    const viewportPos = this.editor.getPointerXY(e);
+    const pointer = this.editor.viewportCoordsToScene(
+      viewportPos.x,
+      viewportPos.y,
+    );
 
     const box = getRectByTwoCoord(this.lastPointer, pointer);
 
