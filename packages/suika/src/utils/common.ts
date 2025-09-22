@@ -67,6 +67,7 @@ export const ceil = (n: number, digit = 2) => {
  * @param zoom 缩放比例
  * @param scrollX 水平滚动位置
  * @param scrollY 垂直滚动位置
+ * @param round 是否四舍五入
  * @returns scene 坐标对象
  * @example
  * viewportCoordsToSceneUtil(100, 100, 2, 50, 50) // { x: 100, y: 100 }
@@ -77,10 +78,19 @@ export const viewportCoordsToSceneUtil = (
   zoom: number,
   scrollX: number,
   scrollY: number,
+  round = false,
 ) => {
+  let newX = scrollX + x / zoom;
+  let newY = scrollY + y / zoom;
+
+  if (round) {
+    newX = Math.round(newX);
+    newY = Math.round(newY);
+  }
+
   return {
-    x: scrollX + x / zoom,
-    y: scrollY + y / zoom,
+    x: newX,
+    y: newY,
   };
 };
 
