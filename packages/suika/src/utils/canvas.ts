@@ -15,10 +15,26 @@ export const drawCircle = (
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  radius: number
+  radius: number,
 ) => {
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fill();
+  ctx.closePath();
+};
+
+/**
+ *  绘制方形
+ */
+export const drawSquareWithCenter = (
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+) => {
+  ctx.beginPath();
+  ctx.rect(cx - size / 2, cy - size / 2, size, size);
   ctx.stroke();
   ctx.fill();
   ctx.closePath();
@@ -36,16 +52,13 @@ export const drawCircle = (
 export const rotateInCanvas = (
   ctx: CanvasRenderingContext2D,
   angle: number,
-  cx?: number,
-  cy?: number
+  cx: number,
+  cy: number,
 ) => {
-  // 如果传了中心点，则先平移到中心点，再旋转，再平移回来
-  const hasCenterParam = cx !== undefined && cy !== undefined;
-  if (hasCenterParam) {
-    ctx.translate(cx, cy);
-  }
+  // 先平移到中心点
+  ctx.translate(cx, cy);
+  // 再旋转
   ctx.rotate(angle);
-  if (hasCenterParam) {
-    ctx.translate(-cx, -cy);
-  }
+  // 再平移回来
+  ctx.translate(-cx, -cy);
 };
