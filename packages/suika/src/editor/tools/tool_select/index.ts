@@ -1,3 +1,5 @@
+import throttle from 'lodash.throttle';
+
 import type { Graph } from '../../../scene/graph';
 import type { Rect } from '../../../scene/rect';
 import type { IPoint } from '../../../types';
@@ -44,6 +46,20 @@ export class SelectTool implements ITool {
     this.editor.sceneGraph.render();
   }
 
+  moveExcludeDrag = throttle((e: PointerEvent) => {
+    if (this.editor.hostEventManager.isSpacePressing) {
+      return;
+    }
+    const pos = this.editor.getPointerXY(e);
+    const pointer = this.editor.viewportCoordsToScene(pos.x, pos.y);
+
+    if (this.editor.sceneGraph.transformHandle.isInRotationHandle(pointer)) {
+      this.editor.setCursor('grab');
+    } else {
+      this.editor.setCursor('');
+    }
+  }, 50);
+
   start(e: PointerEvent) {
     this.currStrategy = null;
     this.topHitElementWhenStart = null;
@@ -70,7 +86,7 @@ export class SelectTool implements ITool {
     );
 
     // 0. 点中 handle（旋转点）
-    if (sceneGraph.isInRotationHandle(this.startPointer)) {
+    if (sceneGraph.transformHandle.isInRotationHandle(this.startPointer)) {
       this.currStrategy = this.strategySelectRotation;
     }
     // 1. 点击落在选中盒中

@@ -6,7 +6,6 @@ import {
   arr2point,
   getRectCenterPoint,
   getRectsBBox,
-  isPointInCircle,
   isPointInRect,
   isRectContain,
   isRectIntersect,
@@ -34,7 +33,7 @@ export class SceneGraph {
   } | null = null;
 
   private eventEmitter = new EventEmitter();
-  private transformHandle: TransformHandle;
+  transformHandle: TransformHandle;
 
   constructor(private editor: Editor) {
     this.transformHandle = new TransformHandle(editor);
@@ -180,28 +179,6 @@ export class SceneGraph {
 
     this.eventEmitter.emit('render');
   });
-
-  /**
-   * 光标是否落在旋转控制点上
-   * @param point 点
-   * @returns 是否在旋转控制点上
-   */
-  isInRotationHandle(point: IPoint) {
-    const transformHandle = this.transformHandle.handle;
-    if (!transformHandle) {
-      return false;
-    }
-
-    // 计算旋转后的 x 和 y
-    const rotationPoint = transformHandle.rotation;
-    const zoom = this.editor.zoomManager.getZoom();
-
-    return isPointInCircle(point, {
-      x: rotationPoint.x,
-      y: rotationPoint.y,
-      radius: this.editor.setting.handleRotationRadius / zoom,
-    });
-  }
 
   /**
    * 绘制每个元素的轮廓，以及包围它们的包围盒

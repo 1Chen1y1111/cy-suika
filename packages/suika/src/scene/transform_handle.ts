@@ -5,7 +5,7 @@ import {
   drawSquareWithCenter,
   rotateInCanvas,
 } from '../utils/canvas';
-import { arr2point } from '../utils/graphics';
+import { arr2point, isPointInCircle } from '../utils/graphics';
 import { transformRotate } from '../utils/transform';
 
 export class TransformHandle {
@@ -179,5 +179,27 @@ export class TransformHandle {
         sw,
       };
     }
+  }
+
+  /**
+   * 光标是否落在旋转控制点上
+   * @param point 点
+   * @returns 是否在旋转控制点上
+   */
+  isInRotationHandle(point: IPoint) {
+    const transformHandle = this.handle;
+    if (!transformHandle) {
+      return false;
+    }
+
+    // 计算旋转后的 x 和 y
+    const rotationPoint = transformHandle.rotation;
+    const zoom = this.editor.zoomManager.getZoom();
+
+    return isPointInCircle(point, {
+      x: rotationPoint.x,
+      y: rotationPoint.y,
+      radius: this.editor.setting.handleRotationRadius / zoom,
+    });
   }
 }
