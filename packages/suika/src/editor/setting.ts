@@ -10,8 +10,8 @@ export class Setting {
   handleRotationStroke = '#1592fe'; // 旋转手柄边框颜色
   handleRotationFill = '#fff'; // 旋转手柄填充颜色
   handleRotationStrokeWidth = 2; // 旋转手柄边框宽度
-  handleRotationRadius = 4; // 旋转手柄半径
-  handleRotationLineLength = 14; // 旋转手柄线长
+  handleSize = 6; // 旋转手柄半径
+  handleRotationLineLength = 15; // 旋转手柄线长
 
   lockRotation = Math.PI / 12; // 旋转时，通过 shift 约束旋转角度为该值的整数倍。
 
