@@ -5,7 +5,7 @@ import {
   drawSquareWithCenter,
   rotateInCanvas,
 } from '../utils/canvas';
-import { arr2point, isPointInCircle } from '../utils/graphics';
+import { arr2point, isPointInCircle, isPointInRect } from '../utils/graphics';
 import { transformRotate } from '../utils/transform';
 
 export class TransformHandle {
@@ -33,7 +33,7 @@ export class TransformHandle {
       ctx.save();
       ctx.strokeStyle = setting.handleRotationStroke;
       ctx.fillStyle = setting.handleRotationFill;
-      ctx.lineWidth = setting.handleRotationStrokeWidth;
+      ctx.lineWidth = setting.handleStrokeWidth;
 
       // 绘制旋转控制点
       const rotationPos = this.editor.sceneCoordsToViewport(
@@ -104,24 +104,13 @@ export class TransformHandle {
         y: y - setting.handleRotationLineLength / zoom,
       };
       // 左上
-      let nw = {
-        x,
-        y,
-      };
+      let nw = { x, y };
       // 右上
-      let ne = {
-        x: x + width,
-        y,
-      };
+      let ne = { x: x + width, y };
       // se（右下）
-      let se = {
-        x: x + width,
-        y: y + height,
-      };
-      let sw = {
-        x,
-        y: y + height,
-      };
+      let se = { x: x + width, y: y + height };
+      // sw 左下
+      let sw = { x, y: y + height };
       const [cx, cy] = this.editor.selectedElements.getCenterPoint();
       if (singleSelectedElement.rotation) {
         rotation = arr2point(
@@ -174,6 +163,58 @@ export class TransformHandle {
         se,
         sw,
       };
+    }
+  }
+
+  getTransformHandleByPoint(point: IPoint) {
+    const handle = this.handle;
+    if (!handle) {
+      return undefined;
+    }
+
+    if (this.isInRotationHandle(point)) {
+      return 'rotation';
+    }
+
+    // 选中图形的旋转角度
+    const elRotation = this.editor.selectedElements.getRotation();
+    const setting = this.editor.setting;
+    const size = setting.handleSize + setting.handleStrokeWidth;
+
+    // 是否在缩放控制点上
+    let key: keyof typeof handle;
+    for (key in handle) {
+      if (key === 'rotation' && this.isInRotationHandle(point)) {
+        return key;
+      }
+
+      const scalePoint = handle[key];
+
+      let rotatedX = point.x;
+      let rotatedY = point.y;
+      if (elRotation) {
+        [rotatedX, rotatedY] = transformRotate(
+          point.x,
+          point.y,
+          elRotation,
+          scalePoint.x,
+          scalePoint.y,
+        );
+      }
+
+      if (
+        isPointInRect(
+          { x: rotatedX, y: rotatedY },
+          {
+            x: scalePoint.x - size / 2,
+            y: scalePoint.y - size / 2,
+            width: size,
+            height: size,
+          },
+        )
+      ) {
+        return key;
+      }
     }
   }
 

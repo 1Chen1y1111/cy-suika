@@ -9,7 +9,7 @@ export class Setting {
   /**** 变形相关 ****/
   handleRotationStroke = '#1592fe'; // 旋转手柄边框颜色
   handleRotationFill = '#fff'; // 旋转手柄填充颜色
-  handleRotationStrokeWidth = 2; // 旋转手柄边框宽度
+  handleStrokeWidth = 2; // 旋转手柄边框宽度
   handleSize = 6; // 旋转手柄半径
   handleRotationLineLength = 15; // 旋转手柄线长
 
